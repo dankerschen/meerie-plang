@@ -9,9 +9,9 @@
   const LETTERS = ['A', 'B', 'C'];
   // In week A: P has JOBS[0], C has JOBS[1], M has JOBS[2].
   const JOBS = [
-    { emoji: '🧺', arrow: '←', name: 'Wäsche machen', side: 'links' },
-    { emoji: '🧹', arrow: '↑', name: 'Putzen', side: 'oben' },
-    { emoji: '🗑️', arrow: '→', name: 'Meerschweinchen-Müll rausbringen', side: 'rechts' },
+    { emoji: '🧺', arrow: '←', name: 'Wäsch maachen', side: 'lénks' },
+    { emoji: '🧹', arrow: '↑', name: 'Botzen', side: 'uewen' },
+    { emoji: '🗑️', arrow: '→', name: 'Meerschwéngchen-Offall erausdroen', side: 'riets' },
   ];
 
   const toDay = (year, month, date) => Date.UTC(year, month - 1, date) / MS_PER_DAY;

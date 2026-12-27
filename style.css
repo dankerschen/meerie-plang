@@ -148,7 +148,7 @@ table .job { display: inline-flex; gap: 2px; align-items: center; }
   .no-print { display: none !important; }
   /* Whatever screen is open, only the year plan goes on paper. */
   #chooser, #week { display: none !important; }
-  body:not([data-screen="plan"])::after { content: "Zum Drucken zuerst „Jahresplan“ öffnen."; }
+  body:not([data-screen="plan"])::after { content: "Fir ze drécken, fir d'éischt de „Joresplang“ opmaachen."; }
   #plan { max-width: none; padding: 0; gap: 4mm; }
   #plan h1 { font-size: 18pt; }
   .plan-tables { flex-direction: row; align-items: flex-start; gap: 4mm; padding-right: .5mm; }

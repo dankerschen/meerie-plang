@@ -32,7 +32,7 @@
   function jobNodes(job) {
     const wrap = el('span', 'job');
     wrap.setAttribute('role', 'img');
-    wrap.setAttribute('aria-label', `${job.name}, ${job.side} im Käfig`);
+    wrap.setAttribute('aria-label', `${job.name}, ${job.side} am Kafeg`);
     wrap.append(el('span', 'emoji', job.emoji), el('span', 'arrow', job.arrow));
     return wrap;
   }
@@ -56,10 +56,10 @@
 
     $('week').dataset.week = R.LETTERS[week];
     $('week').classList.toggle('single', single);
-    $('who').textContent = fixed ? `🐹 ${fixed}` : (single ? view : 'Eltern') + ' ▾';
+    $('who').textContent = fixed ? `🐹 ${fixed}` : (single ? view : 'Elteren') + ' ▾';
     $('who').classList.toggle('fixed', !!fixed);
     $('range').textContent = R.range(monday);
-    $('letter').textContent = `Woche ${R.LETTERS[week]}` + (monday === currentMonday() ? ' · diese Woche' : '');
+    $('letter').textContent = `Woch ${R.LETTERS[week]}` + (monday === currentMonday() ? ' · dës Woch' : '');
     $('today').disabled = monday === currentMonday();
 
     $('cards').replaceChildren(...children.map((i) => card(i, week, 'card')));
@@ -72,7 +72,7 @@
   function planTable(mondays) {
     const table = el('table');
     const head = table.createTHead().insertRow();
-    for (const title of ['KW', 'Woche', '', ...R.CHILDREN]) head.append(el('th', '', title));
+    for (const title of ['KW', 'Woch', '', ...R.CHILDREN]) head.append(el('th', '', title));
     const body = table.createTBody();
     const now = currentMonday();
     for (const monday of mondays) {
