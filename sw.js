@@ -2,8 +2,10 @@
 // time they are online, and the app still opens in aeroplane mode.
 const CACHE = 'meerie-plang-v1'; // change only to throw away old cached files
 const FILES = [
-  './', './index.html', './style.css', './app.js', './rotation.js',
+  './', './index.html', './style.css', './app.js', './rotation.js', './cage.js',
   './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
+  ...['pig-p', 'pig-c', 'pig-m', 'house-front', 'castle', 'rack', 'hammock', 'carrot-bowl', 'hay-stand', 'box-house',
+    'green-bowl', 'cloth-table', 'hay-box', 'basket', 'broom', 'bin'].map((n) => `./img/${n}.png`),
   ...['p', 'c', 'm'].flatMap((k) => [
     `./${k}/`, `./${k}/index.html`, `./${k}/manifest.webmanifest`,
     `./icons/${k}-180.png`, `./icons/${k}-192.png`, `./icons/${k}-512.png`,

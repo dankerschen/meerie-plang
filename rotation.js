@@ -9,9 +9,9 @@
   const LETTERS = ['A', 'B', 'C'];
   // In week A: P has JOBS[0], C has JOBS[1], M has JOBS[2].
   const JOBS = [
-    { emoji: '🧺', arrow: '←', name: 'Wäsch maachen', side: 'lénks' },
-    { emoji: '🧹', arrow: '↑', name: 'Botzen', side: 'uewen' },
-    { emoji: '🗑️', arrow: '→', name: 'Meerschwéngchen-Offall erausdroen', side: 'riets' },
+    { icon: 'basket', name: 'Wäsch maachen' },
+    { icon: 'broom', name: 'Botzen' },
+    { icon: 'bin', name: 'Meerschwéngchen-Offall erausdroen' },
   ];
 
   const toDay = (year, month, date) => Date.UTC(year, month - 1, date) / MS_PER_DAY;
@@ -33,6 +33,9 @@
   }
 
   const jobFor = (childIndex, week) => JOBS[(childIndex - week + 3) % 3];
+
+  // The other way round: who has job number jobIndex in this week.
+  const childFor = (jobIndex, week) => (jobIndex + week) % 3;
 
   // ISO 8601 calendar week (the "KW" on German calendars).
   function calendarWeek(day) {
@@ -57,6 +60,6 @@
 
   root.Rotation = {
     CHILDREN, LETTERS, JOBS, toDay, parts, today, mondayOf, weekIndex,
-    jobFor, calendarWeek, shortDate, range, weeksOfYear, planYear,
+    jobFor, childFor, calendarWeek, shortDate, range, weeksOfYear, planYear,
   };
 })(globalThis);

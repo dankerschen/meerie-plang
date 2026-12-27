@@ -12,8 +12,10 @@ for (const initial of ['P', 'C', 'M']) {
     .replace('<title>Meerie Plang</title>', `<title>${name}</title>`)
     .replace('content="Meerie Plang">', `content="${name}">`)
     .replaceAll('./icons/icon-', `../icons/${dir}-`)
+    .replaceAll('./img/', '../img/')
     .replace('./style.css', '../style.css')
     .replace('./rotation.js', '../rotation.js')
+    .replace('./cage.js', '../cage.js')
     .replace('./app.js', '../app.js');
   const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
   Object.assign(manifest, { id: './', name, short_name: name });

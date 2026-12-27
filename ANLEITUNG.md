@@ -22,13 +22,17 @@ Besides the family app at the main address, each child has their own: add `p/`, 
 
 ## Jobs
 
-🧺 Wäsch maachen, 🧹 Botzen, 🗑️ Meerschwéngchen-Offall erausdroen. The arrow shows the part of the cage: ← left, ↑ top, → right.
+🧺 Wäsch maachen, 🧹 Botzen, 🗑️ Meerschwéngchen-Offall erausdroen. Each job belongs to one part of the cage: 🧺 lower left, 🧹 upper floor, 🗑️ lower right.
 
 ## Views
 
 - **P, C, M:** this week's job, very large, and next week's below.
 - **Eltern:** all three jobs, next week, and the button **Joresplang**.
 - ‹ and › browse the weeks, **Haut** jumps back.
+
+## The cage drawing
+
+The app shows the cage with its three parts: upper floor, lower left, lower right, each in the colour of the child who does it (P coral, C purple, M turquoise). `Meerie-Plang-Kafeg.pdf` shows all three weeks on one A4 landscape page, to hang next to the cage.
 
 ## Printing the year plan
 
@@ -39,7 +43,7 @@ Besides the family app at the main address, each child has their own: add `p/`, 
 ## Publishing (GitHub Pages)
 
 The site is these files, served from the root of the repository:
-`index.html`, `style.css`, `app.js`, `rotation.js`, `sw.js`, `manifest.webmanifest`, `icons/`, `p/`, `c/`, `m/`.
+`index.html`, `style.css`, `app.js`, `rotation.js`, `cage.js`, `sw.js`, `manifest.webmanifest`, `icons/`, `p/`, `c/`, `m/`.
 
 The page shows only the initials P, C and M.
 

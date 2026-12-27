@@ -21,11 +21,17 @@ test('the local date of the phone is used, at both ends of the day', () => {
 });
 
 test('jobs match the rotation table', () => {
-  const table = ['🧺← 🧹↑ 🗑️→', '🗑️→ 🧺← 🧹↑', '🧹↑ 🗑️→ 🧺←'];
+  const table = ['basket broom bin', 'bin basket broom', 'broom bin basket'];
   table.forEach((row, week) => {
-    const got = R.CHILDREN.map((_, i) => R.jobFor(i, week)).map((j) => j.emoji + j.arrow).join(' ');
+    const got = R.CHILDREN.map((_, i) => R.jobFor(i, week)).map((j) => j.icon).join(' ');
     assert.equal(got, row, `week ${R.LETTERS[week]}`);
   });
+});
+
+test('each part of the cage goes to the child who has its job', () => {
+  for (let week = 0; week < 3; week++) {
+    R.JOBS.forEach((job, j) => assert.equal(R.jobFor(R.childFor(j, week), week), job));
+  }
 });
 
 test('year plan', () => {

@@ -5,6 +5,7 @@
   --panel: #fff;
   --text: #24364b;
   --muted: #5c6b7e;
+  --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root { --page: #111821; --panel: #1d2836; --text: #edf2f8; --muted: #a5b4c6; }
@@ -63,34 +64,47 @@ header { display: flex; justify-content: space-between; gap: 12px; }
 .range { font-size: clamp(22px, 7vw, 32px); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .letter { font-size: 17px; color: var(--muted); font-weight: 600; }
 
-/* This week */
-.cards { flex: 1 1 0; min-height: 270px; display: flex; flex-direction: column; gap: 1.4dvh; }
-.card {
+/* One colour per child. The week colours stay on the week badge and year plan. */
+[data-child="P"], [data-kid="P"] { --kid: #ff9e8a; --kid-page: #ffe0d9; --kid-panel: #fff6f4; }
+[data-child="C"], [data-kid="C"] { --kid: #c3a6ff; --kid-page: #e9deff; --kid-panel: #f8f5ff; }
+[data-child="M"], [data-kid="M"] { --kid: #5fd6c8; --kid-page: #cdf3ee; --kid-panel: #f0fcfa; }
+@media (prefers-color-scheme: dark) {
+  [data-kid="P"] { --kid-page: #3d1d17; --kid-panel: #5a2e26; }
+  [data-kid="C"] { --kid-page: #241a42; --kid-panel: #382b60; }
+  [data-kid="M"] { --kid-page: #0b332e; --kid-panel: #164b44; }
+}
+.letter[data-week] { display: inline-block; padding: 1px 12px; border-radius: 12px; background: var(--week); color: var(--ink); }
+
+/* This week: the cage */
+.cards { flex: 1 1 0; min-height: 270px; display: flex; flex-direction: column; }
+.cage { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 3px solid var(--muted); border-radius: 18px; }
+.storey { flex: 1; min-height: 0; display: flex; gap: 6px; }
+.storey.bottom { flex: 1.25; border-top: 6px solid #b08456; padding-top: 6px; }
+.zone {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(18px, 7vw, 36px);
-  border-radius: 24px;
-  background: var(--week);
+  padding: 6px 4px 3px;
+  border-radius: 12px;
+  background: var(--kid);
   color: var(--ink);
+  overflow: hidden;
 }
-.initial { font-size: min(17vw, 8.5dvh); font-weight: 800; }
-.what { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.card .name { font-size: min(4.6vw, 2.4dvh); font-weight: 700; text-align: center; line-height: 1.2; }
-.card:not(:only-child) .what { flex: 1; margin-left: 12px; }
-.card .job { display: flex; align-items: center; gap: clamp(14px, 6vw, 32px); }
-.card .emoji { font-size: min(17vw, 8.5dvh); line-height: 1.15; }
-.card .arrow { font-size: min(15vw, 8dvh); font-weight: 700; line-height: 1; min-width: 1.1em; text-align: center; }
-
-/* One child: a single big card */
-.single .card { flex-direction: column; justify-content: center; gap: 1dvh; }
-.single .card .initial { font-size: min(14vw, 7dvh); }
-.single .card .job { flex-direction: column; gap: 0; }
-.single .card .emoji { font-size: min(40vw, 20dvh); }
-.single .card .arrow { font-size: min(26vw, 12dvh); }
-.single .card .name { font-size: min(8vw, 4dvh); padding: 1dvh 8px 0; }
+.where { font-size: 13px; font-weight: 700; }
+.info { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 8px; text-align: center; }
+.info .initial { font-size: min(11vw, 5.5dvh); font-weight: 800; }
+.info .emoji { font-size: min(10vw, 5dvh); line-height: 1.15; }
+.info .name { flex-basis: 100%; font-size: min(3.8vw, 2.1dvh); font-weight: 700; line-height: 1.2; }
+.art { flex: 1 1 0; min-height: 0; align-self: stretch; }
+.art { display: flex; align-items: stretch; gap: 3px; }
+.art span { position: relative; min-width: 0; }
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+/* Job pictures are sized by the font size of their place, like the emoji before. */
+.emoji img, .headline-emoji img { display: block; width: 1.35em; height: 1.15em; object-fit: contain; }
+.key { height: 1.7em; width: 1.9em; object-fit: contain; vertical-align: middle; }
 
 /* Next week */
 .preview h2 { font-size: 15px; color: var(--muted); margin-bottom: 6px; }
@@ -103,24 +117,83 @@ header { display: flex; justify-content: space-between; gap: 12px; }
   gap: 8px;
   padding: 1.2dvh 4px;
   border-radius: 16px;
-  background: var(--week);
+  background: var(--kid);
   color: var(--ink);
 }
-.mini .initial { font-size: 22px; }
+.mini .initial { font-size: 22px; font-weight: 800; }
 .mini .job { display: flex; align-items: center; gap: 3px; font-size: 24px; }
-.mini .arrow { font-weight: 700; }
-.single .mini { gap: 16px; }
-.single .mini .job { font-size: 34px; gap: 10px; }
+.single .mini { gap: 12px; }
 
-.plan-link { align-self: center; flex: none; }
+.links { display: flex; justify-content: center; gap: 10px; flex: none; }
 
-/* Chooser */
-#chooser { justify-content: center; align-items: center; text-align: center; overflow-y: auto; }
-.hello { font-size: 80px; line-height: 1.2; }
-#chooser p { font-size: 22px; color: var(--muted); }
-.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; margin-top: 12px; }
-.choice { height: 110px; border-radius: 24px; font-size: 48px; font-weight: 800; }
-.choice.wide { grid-column: 1 / -1; height: 72px; font-size: 26px; }
+/* Cage poster */
+#poster h1 { font-size: 22px; text-align: center; }
+#poster-weeks { display: flex; flex-direction: column; gap: 14px; }
+.poster-week h2 { background: var(--week); color: var(--ink); border-radius: 10px; text-align: center; font-size: 18px; margin-bottom: 4px; }
+.poster-week .cage { height: 330px; }
+
+/* Start screen: each choice is that child's house in the cage */
+.pig { display: block; overflow: visible; }
+#chooser { justify-content: center; overflow-y: auto; gap: 1dvh; }
+#chooser h1 { font-family: var(--round); font-size: min(12vw, 6.5dvh); font-weight: 900; line-height: 1; letter-spacing: -.02em; }
+#chooser p { font-size: 20px; color: var(--muted); margin-bottom: 1.5dvh; }
+.choices { display: flex; flex-direction: column; gap: 1.6dvh; }
+.choice {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  min-height: min(132px, 18dvh);
+  padding: 0 14px 0 10px;
+  border-radius: 20px;
+  border-bottom: 7px solid #a9764a; /* the shelf the house stands on */
+  background: var(--kid);
+  color: var(--ink);
+  text-align: left;
+}
+.home { position: relative; flex: none; width: min(104px, 27vw); align-self: flex-end; }
+.home .house { display: block; width: 100%; }
+.home .pig { position: absolute; width: 70%; left: 17%; bottom: -2%; animation: come-out .5s ease-out both; }
+@keyframes come-out { from { transform: translateX(-22%); opacity: 0; } }
+.choice .initial { align-self: center; font-family: var(--round); font-size: 56px; font-weight: 900; line-height: 1; }
+.does { align-self: center; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.does-job { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.does-where { font-size: 14px; }
+.choice.parents { min-height: 56px; align-items: center; justify-content: center; border: 3px solid var(--muted); background: var(--panel); color: var(--text); font-size: 22px; font-weight: 800; margin-top: .6dvh; }
+
+/* A child's own page */
+body[data-kid] { background: var(--kid-page); --muted: var(--text); --panel: var(--kid-panel); }
+#who { display: flex; align-items: center; gap: 8px; }
+#who .pig { width: 34px; }
+.single .range { font-family: var(--round); }
+.single .cards { gap: 1.4dvh; min-height: 300px; }
+.headline { display: flex; align-items: center; gap: 14px; }
+.headline-emoji { font-size: min(19vw, 10dvh); line-height: 1.1; }
+.headline h1 { font-family: var(--round); font-size: min(11vw, 5.6dvh); font-weight: 900; line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.headline h1.long { font-size: min(7.4vw, 3.8dvh); line-height: 1.1; }
+.headline p { font-size: 18px; font-weight: 600; margin-top: 4px; }
+/* The map: own part filled with hay-bright colour and its guinea pig. */
+.single .cage { border: 5px solid #a9764a; background: #a9764a; gap: 5px; padding: 0; }
+.single .storey { gap: 5px; }
+.single .storey.bottom { border: 0; padding: 0; flex: 1; }
+.single .storey:has(.mine) { flex: 1.5; }
+.single .zone { justify-content: flex-end; border-radius: 9px; padding: 6px 6px 4px; }
+.single .zone.mine { flex: 1.7; border: 0; position: relative; background: var(--kid); }
+.single .zone.other { background: var(--panel); color: var(--text); justify-content: center; }
+.single .zone .where { font-size: 14px; }
+.single .zone.mine .where { align-self: flex-start; order: -1; margin-bottom: auto; }
+.single .zone.mine .art { flex: 0 1 45%; opacity: .9; }
+.single .zone.mine > .pig { width: min(62%, 150px); max-height: 46%; margin-top: -2%; animation: come-out .5s ease-out both; }
+.single .zone .name, .single .zone.mine .info, .single .zone.other .art, .single .zone.other .emoji { display: none; }
+.single .zone.other .initial { font-size: 26px; }
+
+.single .preview h2 { color: var(--text); }
+.single .mini { justify-content: flex-start; padding: 1.2dvh 14px; background: var(--panel); color: var(--text); }
+.single .mini .initial { display: none; }
+.single .mini .job { font-size: 28px; }
+.next-text { font-weight: 700; font-size: 15px; line-height: 1.25; }
+
+@media (prefers-reduced-motion: reduce) { .pig { animation: none !important; } }
+button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* Year plan */
 #plan h1 { font-size: 22px; text-align: center; }
@@ -148,7 +221,7 @@ table .job { display: inline-flex; gap: 2px; align-items: center; }
   .no-print { display: none !important; }
   /* Whatever screen is open, only the year plan goes on paper. */
   #chooser, #week { display: none !important; }
-  body:not([data-screen="plan"])::after { content: "Fir ze drécken, fir d'éischt de „Joresplang“ opmaachen."; }
+  body:not([data-screen="plan"]):not([data-screen="poster"])::after { content: "Fir ze drécken, fir d'éischt de „Joresplang“ opmaachen."; }
   #plan { max-width: none; padding: 0; gap: 4mm; }
   #plan h1 { font-size: 18pt; }
   .plan-tables { flex-direction: row; align-items: flex-start; gap: 4mm; padding-right: .5mm; }
@@ -156,7 +229,27 @@ table .job { display: inline-flex; gap: 2px; align-items: center; }
   .legend { font-size: 10pt; }
   th, td { height: 8.3mm; padding: 0 .5mm; }
   table .emoji { font-size: 15pt; line-height: 1; }
-  table .arrow { font-size: 11pt; font-weight: 700; }
   tr { break-inside: avoid; }
   tr.now td { border-width: 1px; } /* a printed sheet stays on the wall all year */
+
+  #poster { max-width: none; padding: 0; gap: 3mm; }
+  #poster h1 { font-size: 17pt; }
+  #poster-weeks { gap: 3mm; }
+  .poster-week { display: flex; gap: 3mm; break-inside: avoid; }
+  .poster-week h2 { width: 24mm; flex: none; margin: 0; display: flex; align-items: center; justify-content: center; font-size: 15pt; }
+  .poster-week .cage { flex: 1; height: 53mm; gap: 1mm; padding: 1mm; border-width: 2px; border-radius: 3mm; }
+  .poster-week .storey { gap: 1mm; flex: 1; }
+  .poster-week .storey.bottom { border-top-width: 3px; padding-top: 1mm; }
+  .poster-week .zone { flex-direction: row; align-items: center; gap: 2mm; padding: 1mm 3mm; border-radius: 2mm; }
+  .poster-week .where { width: 14mm; flex: none; font-size: 7.5pt; }
+  .poster-week .info { flex: none; flex-wrap: nowrap; column-gap: 2mm; }
+  .poster-week .info .initial { font-size: 24pt; }
+  .poster-week .info .emoji { font-size: 20pt; }
+  .poster-week .info .name { flex-basis: auto; max-width: 30mm; font-size: 8pt; text-align: left; }
+  .poster-week .art { height: 100%; }
 }
+
+.home .house { height: auto; }
+.single .zone.mine > .pig { height: auto; object-fit: contain; }
+table .emoji img { width: 1.5em; height: 1.2em; margin: 0 auto; }
+.art img[src*="bowl"] { top: auto; height: 52%; } /* bowls are low */

@@ -19,6 +19,7 @@
   let choosing = !view;
   let shown = null;    // Monday being browsed; null = always follow the current week
   let planYear = null; // set while the year plan is open
+  let poster = false;  // the cage poster is open
 
   const currentMonday = () => R.mondayOf(R.today());
 
@@ -32,18 +33,43 @@
   function jobNodes(job) {
     const wrap = el('span', 'job');
     wrap.setAttribute('role', 'img');
-    wrap.setAttribute('aria-label', `${job.name}, ${job.side} am Kafeg`);
-    wrap.append(el('span', 'emoji', job.emoji), el('span', 'arrow', job.arrow));
+    wrap.setAttribute('aria-label', job.name);
+    const icon = el('span', 'emoji');
+    icon.innerHTML = meeriePic(job.icon);
+    wrap.append(icon);
     return wrap;
   }
 
-  function card(childIndex, week, className) {
-    const node = el('div', className);
+  function mini(childIndex, week) {
+    const node = el('div', 'mini');
+    node.dataset.child = R.CHILDREN[childIndex];
+    node.append(el('span', 'initial', R.CHILDREN[childIndex]), jobNodes(R.jobFor(childIndex, week)));
+    return node;
+  }
+
+  // Start screen: three houses, each already showing this week's job.
+  function renderChooser() {
+    const week = R.weekIndex(currentMonday());
+    R.CHILDREN.forEach((child, i) => {
+      const job = R.jobFor(i, week);
+      const button = document.querySelector(`[data-view="${child}"]`);
+      const text = el('span', 'does');
+      text.append(el('span', 'does-job', job.name), el('span', 'does-where', cagePartTitle(cagePartOf(i, week))));
+      button.innerHTML = meerieHome(child);
+      button.append(el('span', 'initial', child), text);
+    });
+  }
+
+  // One child's page leads with the job in words, then shows where in the cage.
+  function headline(childIndex, week) {
     const job = R.jobFor(childIndex, week);
-    const what = el('span', 'what');
-    what.append(jobNodes(job));
-    if (className === 'card') what.append(el('span', 'name', job.name));
-    node.append(el('span', 'initial', R.CHILDREN[childIndex]), what);
+    const node = el('div', 'headline');
+    const emoji = el('span', 'headline-emoji');
+    emoji.innerHTML = meeriePic(job.icon);
+    emoji.setAttribute('aria-hidden', 'true');
+    const words = el('div');
+    words.append(el('h1', job.name.length > 20 ? 'long' : '', job.name), el('p', '', `${cagePartTitle(cagePartOf(childIndex, week))} am Kafeg`));
+    node.append(emoji, words);
     return node;
   }
 
@@ -54,19 +80,23 @@
     const single = view !== 'all';
     const children = single ? [R.CHILDREN.indexOf(view)] : [0, 1, 2];
 
-    $('week').dataset.week = R.LETTERS[week];
+    $('letter').dataset.week = R.LETTERS[week];
     $('week').classList.toggle('single', single);
-    $('who').textContent = fixed ? `🐹 ${fixed}` : (single ? view : 'Elteren') + ' ▾';
+    $('who').textContent = fixed ? fixed : (single ? view : 'Elteren') + ' ▾';
+    if (single) $('who').insertAdjacentHTML('afterbegin', meeriePig(view));
     $('who').classList.toggle('fixed', !!fixed);
     $('range').textContent = R.range(monday);
-    $('letter').textContent = `Woch ${R.LETTERS[week]}` + (monday === currentMonday() ? ' · dës Woch' : '');
+    $('letter').textContent = `Woch ${R.LETTERS[week]}` + (monday === currentMonday() ? ', dës Woch' : '');
     $('today').disabled = monday === currentMonday();
 
-    $('cards').replaceChildren(...children.map((i) => card(i, week, 'card')));
-    $('next-letter').textContent = `· ${R.LETTERS[nextWeek]}`;
-    $('next-cards').dataset.week = R.LETTERS[nextWeek];
-    $('next-cards').replaceChildren(...children.map((i) => card(i, nextWeek, 'mini')));
-    $('open-plan').hidden = single;
+    $('cards').replaceChildren(...(single ? [headline(children[0], week)] : []), cage(week, single ? view : null));
+    $('next-letter').textContent = `, Woch ${R.LETTERS[nextWeek]}`;
+    $('next-cards').replaceChildren(...children.map((i) => mini(i, nextWeek)));
+    if (single) {
+      const job = R.jobFor(children[0], nextWeek);
+      $('next-cards').firstChild.append(el('span', 'next-text', `${job.name}, ${cagePartTitle(cagePartOf(children[0], nextWeek)).toLowerCase()}`));
+    }
+    $('open-plan').parentElement.hidden = single;
   }
 
   function planTable(mondays) {
@@ -94,16 +124,34 @@
     const mondays = R.weeksOfYear(planYear);
     const rows = Math.ceil(mondays.length / 3); // three columns on A4 landscape
     $('year-label').textContent = planYear;
-    $('plan-title').textContent = `🐹 Meerie Plang ${planYear}`;
+    $('plan-title').textContent = `Meerie Plang ${planYear}`;
     $('plan-tables').replaceChildren(...[0, 1, 2].map((i) => planTable(mondays.slice(i * rows, (i + 1) * rows))));
   }
 
+  // The three weeks of the rotation side by side, to hang next to the cage.
+  function renderPoster() {
+    $('poster-weeks').replaceChildren(...R.LETTERS.map((letter, week) => {
+      const row = el('section', 'poster-week');
+      const badge = el('h2', '', `Woch ${letter}`);
+      badge.dataset.week = letter;
+      row.append(badge, cage(week));
+      return row;
+    }));
+  }
+
   function render() {
-    const screen = planYear !== null ? 'plan' : choosing ? 'chooser' : 'week';
-    for (const id of ['chooser', 'week', 'plan']) $(id).hidden = id !== screen;
+    const screen = poster ? 'poster' : planYear !== null ? 'plan' : choosing ? 'chooser' : 'week';
+    for (const id of ['chooser', 'week', 'plan', 'poster']) $(id).hidden = id !== screen;
     document.body.dataset.screen = screen;
+    // On a child's page the whole screen, status bar included, takes their colour.
+    if (screen === 'week' && view !== 'all') document.body.dataset.kid = view;
+    else delete document.body.dataset.kid;
+    if (screen === 'chooser') renderChooser();
     if (screen === 'week') renderWeek();
     if (screen === 'plan') renderPlan();
+    if (screen === 'poster') renderPoster();
+    const background = getComputedStyle(document.body).backgroundColor;
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = background;
   }
 
   const step = (weeks) => () => {
@@ -130,6 +178,9 @@
   $('year-prev').addEventListener('click', () => { planYear -= 1; render(); });
   $('year-next').addEventListener('click', () => { planYear += 1; render(); });
   $('print').addEventListener('click', () => print());
+  $('open-poster').addEventListener('click', () => { poster = true; render(); scrollTo(0, 0); });
+  $('poster-back').addEventListener('click', () => { poster = false; render(); });
+  $('poster-print').addEventListener('click', () => print());
 
   render();
 
@@ -145,7 +196,7 @@
   document.addEventListener('visibilitychange', resume);
   addEventListener('pageshow', resume);
   // Roll over at midnight while it stays open, without ending any browsing.
-  setInterval(() => { if (planYear === null) render(); }, 60000);
+  setInterval(() => { if (planYear === null && !poster) render(); }, 60000);
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(new URL('sw.js', script), { updateViaCache: 'none' })

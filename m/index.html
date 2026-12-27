@@ -19,14 +19,13 @@
 <body data-child="M">
   <!-- First start: who uses this phone? -->
   <main id="chooser" class="screen" hidden>
-    <div class="hello" aria-hidden="true">🐹</div>
     <h1>Meerie Plang</h1>
     <p>Wien bass du?</p>
     <div class="choices">
-      <button class="choice" data-view="P">P</button>
-      <button class="choice" data-view="C">C</button>
-      <button class="choice" data-view="M">M</button>
-      <button class="choice wide" data-view="all">Elteren</button>
+      <button class="choice" data-view="P" data-child="P">P</button>
+      <button class="choice" data-view="C" data-child="C">C</button>
+      <button class="choice" data-view="M" data-child="M">M</button>
+      <button class="choice parents" data-view="all">Elteren</button>
     </div>
   </main>
 
@@ -49,11 +48,14 @@
     <div id="cards" class="cards"></div>
 
     <section class="preview">
-      <h2>Nächst Woch <span id="next-letter"></span></h2>
+      <h2>Nächst Woch<span id="next-letter"></span></h2>
       <div id="next-cards" class="next-cards"></div>
     </section>
 
-    <button id="open-plan" class="pill plan-link">🖨️ Joresplang</button>
+    <div class="links">
+      <button id="open-plan" class="pill">🖨️ Joresplang</button>
+      <button id="open-poster" class="pill">🖨️ Kafeg-Plang</button>
+    </div>
   </main>
 
   <!-- Printable year plan -->
@@ -69,10 +71,22 @@
     </div>
     <h1 id="plan-title"></h1>
     <div id="plan-tables" class="plan-tables"></div>
-    <p class="legend">🧺 Wäsch maachen · 🧹 Botzen · 🗑️ Meerschwéngchen-Offall erausdroen<br>De Feil weist den Deel vum Kafeg: ← lénks, ↑ uewen, → riets</p>
+    <p class="legend"><img class="key" src="../img/basket.png" alt=""> Wäsch maachen · <img class="key" src="../img/broom.png" alt=""> Botzen · <img class="key" src="../img/bin.png" alt=""> Meerschwéngchen-Offall erausdroen<br>Wou: <img class="key" src="../img/basket.png" alt=""> ënne lénks, <img class="key" src="../img/broom.png" alt=""> uewen, <img class="key" src="../img/bin.png" alt=""> ënne riets</p>
+  </main>
+
+  <!-- Printable cage poster -->
+  <main id="poster" class="screen" hidden>
+    <header class="no-print">
+      <button id="poster-back" class="pill">‹ Zréck</button>
+      <button id="poster-print" class="pill">🖨️ Drécken</button>
+    </header>
+    <h1>Wien mécht wéi en Deel vum Kafeg?</h1>
+    <div id="poster-weeks"></div>
+    <p class="legend"><img class="key" src="../img/basket.png" alt=""> Wäsch maachen · <img class="key" src="../img/broom.png" alt=""> Botzen · <img class="key" src="../img/bin.png" alt=""> Meerschwéngchen-Offall erausdroen</p>
   </main>
 
   <script src="../rotation.js"></script>
+  <script src="../cage.js"></script>
   <script src="../app.js"></script>
 </body>
 </html>
