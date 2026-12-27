@@ -73,6 +73,13 @@
     return node;
   }
 
+  // The box the cage fits itself into, whatever height is left on this phone.
+  function stage(scene) {
+    const node = el('div', 'stage');
+    node.append(scene);
+    return node;
+  }
+
   function renderWeek() {
     const monday = shown ?? currentMonday();
     const week = R.weekIndex(monday);
@@ -89,7 +96,13 @@
     $('letter').textContent = `Woch ${R.LETTERS[week]}` + (monday === currentMonday() ? ', dës Woch' : '');
     $('today').disabled = monday === currentMonday();
 
-    $('cards').replaceChildren(...(single ? [headline(children[0], week)] : []), cage(week, single ? view : null));
+    // Only rebuild when something changed, so the guinea pigs are not put back
+    // every time the clock is checked.
+    const key = `${week}:${view}`;
+    if ($('cards').dataset.key !== key) {
+      $('cards').dataset.key = key;
+      $('cards').replaceChildren(...(single ? [headline(children[0], week)] : []), stage(cage(week, single ? view : null)));
+    }
     $('next-letter').textContent = `, Woch ${R.LETTERS[nextWeek]}`;
     $('next-cards').replaceChildren(...children.map((i) => mini(i, nextWeek)));
     if (single) {
@@ -134,7 +147,7 @@
       const row = el('section', 'poster-week');
       const badge = el('h2', '', `Woch ${letter}`);
       badge.dataset.week = letter;
-      row.append(badge, cage(week));
+      row.append(badge, cage(week, null, true));
       return row;
     }));
   }

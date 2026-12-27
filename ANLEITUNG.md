@@ -32,7 +32,7 @@ Besides the family app at the main address, each child has their own: add `p/`, 
 
 ## The cage drawing
 
-The app shows the cage with its three parts: upper floor, lower left, lower right, each in the colour of the child who does it (P coral, C purple, M turquoise). `Meerie-Plang-Kafeg.pdf` shows all three weeks on one A4 landscape page, to hang next to the cage.
+The app shows the cage as a picture with its three parts (upper floor, lower left, lower right), each tinted in the colour of the child who does it (P coral, C purple, M turquoise). Their guinea pig walks, nibbles and dozes there; with "Reduce Motion" switched on in iOS they sit still. `Meerie-Plang-Kafeg.pdf` shows all three weeks on one A4 landscape page, to hang next to the cage.
 
 ## Printing the year plan
 
