@@ -1,0 +1,162 @@
+:root {
+  color-scheme: light dark;
+  --ink: #24364b;       /* text on the week colours, in both modes */
+  --page: #f4f6f9;
+  --panel: #fff;
+  --text: #24364b;
+  --muted: #5c6b7e;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #111821; --panel: #1d2836; --text: #edf2f8; --muted: #a5b4c6; }
+}
+
+[data-week="A"] { --week: #ffd933; }
+[data-week="B"] { --week: #6fb4ff; }
+[data-week="C"] { --week: #7fd162; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: -apple-system, system-ui, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top) + 10px)
+    calc(env(safe-area-inset-right) + 16px)
+    calc(env(safe-area-inset-bottom) + 10px)
+    calc(env(safe-area-inset-left) + 16px);
+}
+#chooser, #week { height: 100dvh; overflow: hidden; }
+#week { overflow-y: auto; } /* only matters on very small screens or in landscape */
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active { opacity: .6; }
+button:disabled { opacity: .4; cursor: default; }
+
+header { display: flex; justify-content: space-between; gap: 12px; }
+.pill { min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 600; }
+.pill.fixed { pointer-events: none; }
+
+.weeknav, .yearnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.arrow-btn { width: 48px; height: 48px; flex: none; border-radius: 50%; font-size: 30px; line-height: 1; }
+.when { text-align: center; min-width: 0; }
+.range { font-size: clamp(22px, 7vw, 32px); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.letter { font-size: 17px; color: var(--muted); font-weight: 600; }
+
+/* This week */
+.cards { flex: 1 1 0; min-height: 270px; display: flex; flex-direction: column; gap: 1.4dvh; }
+.card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(18px, 7vw, 36px);
+  border-radius: 24px;
+  background: var(--week);
+  color: var(--ink);
+}
+.initial { font-size: min(17vw, 8.5dvh); font-weight: 800; }
+.what { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.card .name { font-size: min(4.6vw, 2.4dvh); font-weight: 700; text-align: center; line-height: 1.2; }
+.card:not(:only-child) .what { flex: 1; margin-left: 12px; }
+.card .job { display: flex; align-items: center; gap: clamp(14px, 6vw, 32px); }
+.card .emoji { font-size: min(17vw, 8.5dvh); line-height: 1.15; }
+.card .arrow { font-size: min(15vw, 8dvh); font-weight: 700; line-height: 1; min-width: 1.1em; text-align: center; }
+
+/* One child: a single big card */
+.single .card { flex-direction: column; justify-content: center; gap: 1dvh; }
+.single .card .initial { font-size: min(14vw, 7dvh); }
+.single .card .job { flex-direction: column; gap: 0; }
+.single .card .emoji { font-size: min(40vw, 20dvh); }
+.single .card .arrow { font-size: min(26vw, 12dvh); }
+.single .card .name { font-size: min(8vw, 4dvh); padding: 1dvh 8px 0; }
+
+/* Next week */
+.preview h2 { font-size: 15px; color: var(--muted); margin-bottom: 6px; }
+.next-cards { display: flex; gap: 8px; }
+.mini {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 1.2dvh 4px;
+  border-radius: 16px;
+  background: var(--week);
+  color: var(--ink);
+}
+.mini .initial { font-size: 22px; }
+.mini .job { display: flex; align-items: center; gap: 3px; font-size: 24px; }
+.mini .arrow { font-weight: 700; }
+.single .mini { gap: 16px; }
+.single .mini .job { font-size: 34px; gap: 10px; }
+
+.plan-link { align-self: center; flex: none; }
+
+/* Chooser */
+#chooser { justify-content: center; align-items: center; text-align: center; overflow-y: auto; }
+.hello { font-size: 80px; line-height: 1.2; }
+#chooser p { font-size: 22px; color: var(--muted); }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; margin-top: 12px; }
+.choice { height: 110px; border-radius: 24px; font-size: 48px; font-weight: 800; }
+.choice.wide { grid-column: 1 / -1; height: 72px; font-size: 26px; }
+
+/* Year plan */
+#plan h1 { font-size: 22px; text-align: center; }
+.plan-tables { display: flex; flex-direction: column; gap: 12px; }
+table { width: 100%; border-collapse: collapse; background: #fff; color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid #8b97a8; padding: 4px 2px; text-align: center; white-space: nowrap; }
+th { font-weight: 800; }
+.abc { font-weight: 800; }
+td.abc, tr td:nth-child(n+4) { background: var(--week); }
+tr.now td { border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); }
+table .job { display: inline-flex; gap: 2px; align-items: center; }
+
+@media (min-width: 1000px) {
+  #plan { max-width: 1100px; }
+  .plan-tables { flex-direction: row; align-items: flex-start; }
+}
+
+.legend { font-size: 13px; text-align: center; line-height: 1.6; }
+
+/* A4 landscape, one page */
+@page { size: A4 landscape; margin: 9mm; }
+@media print {
+  :root { --page: #fff; --panel: #fff; --text: #24364b; --muted: #24364b; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print { display: none !important; }
+  /* Whatever screen is open, only the year plan goes on paper. */
+  #chooser, #week { display: none !important; }
+  body:not([data-screen="plan"])::after { content: "Zum Drucken zuerst „Jahresplan“ öffnen."; }
+  #plan { max-width: none; padding: 0; gap: 4mm; }
+  #plan h1 { font-size: 18pt; }
+  .plan-tables { flex-direction: row; align-items: flex-start; gap: 4mm; padding-right: .5mm; }
+  table { font-size: 8.5pt; }
+  .legend { font-size: 10pt; }
+  th, td { height: 8.3mm; padding: 0 .5mm; }
+  table .emoji { font-size: 15pt; line-height: 1; }
+  table .arrow { font-size: 11pt; font-weight: 700; }
+  tr { break-inside: avoid; }
+  tr.now td { border-width: 1px; } /* a printed sheet stays on the wall all year */
+}

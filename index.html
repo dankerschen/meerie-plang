@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Meerie Plang</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meerie Plang">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111821" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- First start: who uses this phone? -->
+  <main id="chooser" class="screen" hidden>
+    <div class="hello" aria-hidden="true">🐹</div>
+    <h1>Meerie Plang</h1>
+    <p>Wer bist du?</p>
+    <div class="choices">
+      <button class="choice" data-view="P">P</button>
+      <button class="choice" data-view="C">C</button>
+      <button class="choice" data-view="M">M</button>
+      <button class="choice wide" data-view="all">Eltern</button>
+    </div>
+  </main>
+
+  <!-- One child, or the parents' overview -->
+  <main id="week" class="screen" hidden>
+    <header>
+      <button id="who" class="pill" aria-label="Ansicht wechseln"></button>
+      <button id="today" class="pill">Heute</button>
+    </header>
+
+    <nav class="weeknav">
+      <button id="prev" class="arrow-btn" aria-label="Vorherige Woche">‹</button>
+      <div class="when" aria-live="polite">
+        <div id="range" class="range"></div>
+        <div id="letter" class="letter"></div>
+      </div>
+      <button id="next" class="arrow-btn" aria-label="Nächste Woche">›</button>
+    </nav>
+
+    <div id="cards" class="cards"></div>
+
+    <section class="preview">
+      <h2>Nächste Woche <span id="next-letter"></span></h2>
+      <div id="next-cards" class="next-cards"></div>
+    </section>
+
+    <button id="open-plan" class="pill plan-link">🖨️ Jahresplan</button>
+  </main>
+
+  <!-- Printable year plan -->
+  <main id="plan" class="screen" hidden>
+    <header class="no-print">
+      <button id="back" class="pill">‹ Zurück</button>
+      <button id="print" class="pill">🖨️ Drucken</button>
+    </header>
+    <div class="yearnav no-print">
+      <button id="year-prev" class="arrow-btn" aria-label="Voriges Jahr">‹</button>
+      <div id="year-label" class="range"></div>
+      <button id="year-next" class="arrow-btn" aria-label="Nächstes Jahr">›</button>
+    </div>
+    <h1 id="plan-title"></h1>
+    <div id="plan-tables" class="plan-tables"></div>
+    <p class="legend">🧺 Wäsche machen · 🧹 Putzen · 🗑️ Meerschweinchen-Müll rausbringen<br>Der Pfeil zeigt den Teil des Käfigs: ← links, ↑ oben, → rechts</p>
+  </main>
+
+  <script src="./rotation.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
