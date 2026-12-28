@@ -47,17 +47,17 @@
     return node;
   }
 
-  // Start screen: three houses, each already showing this week's job.
+  // Start screen: the cage itself. Each one taps the part that is theirs this week.
   function renderChooser() {
-    const week = R.weekIndex(currentMonday());
-    R.CHILDREN.forEach((child, i) => {
-      const job = R.jobFor(i, week);
-      const button = document.querySelector(`[data-view="${child}"]`);
-      const text = el('span', 'does');
-      text.append(el('span', 'does-job', job.name), el('span', 'does-where', cagePartTitle(cagePartOf(i, week))));
-      button.innerHTML = meerieHome(child);
-      button.append(el('span', 'initial', child), text);
-    });
+    const monday = currentMonday();
+    const week = R.weekIndex(monday);
+    $('choose-week').dataset.week = R.LETTERS[week];
+    $('choose-week').textContent = `Woch ${R.LETTERS[week]}, ${R.range(monday)}`;
+    // as on the week screen: only rebuild when something changed
+    if ($('choose-cage').dataset.key === `${week}`) return;
+    $('choose-cage').dataset.key = `${week}`;
+    const scene = cage(week, null, false, (child) => choose(child));
+    $('choose-cage').replaceChildren(scene);
   }
 
   // One child's page leads with the job in words, then shows where in the cage.
@@ -90,7 +90,6 @@
     $('letter').dataset.week = R.LETTERS[week];
     $('week').classList.toggle('single', single);
     $('who').textContent = fixed ? fixed : (single ? view : 'Elteren') + ' ▾';
-    if (single) $('who').insertAdjacentHTML('afterbegin', meeriePig(view));
     $('who').classList.toggle('fixed', !!fixed);
     $('range').textContent = R.range(monday);
     $('letter').textContent = `Woch ${R.LETTERS[week]}` + (monday === currentMonday() ? ', dës Woch' : '');
@@ -160,6 +159,7 @@
     if (screen === 'week' && view !== 'all') document.body.dataset.kid = view;
     else delete document.body.dataset.kid;
     if (screen === 'chooser') renderChooser();
+    else { $('choose-cage').replaceChildren(); delete $('choose-cage').dataset.key; }
     if (screen === 'week') renderWeek();
     if (screen === 'plan') renderPlan();
     if (screen === 'poster') renderPoster();
@@ -173,15 +173,14 @@
     render();
   };
 
-  for (const button of document.querySelectorAll('[data-view]')) {
-    button.addEventListener('click', () => {
-      view = button.dataset.view;
-      choosing = false;
-      shown = null;
-      save(view);
-      render();
-    });
+  function choose(chosen) {
+    view = chosen;
+    choosing = false;
+    shown = null;
+    save(view);
+    render();
   }
+  for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => choose(button.dataset.view));
   $('who').addEventListener('click', () => { if (!fixed) { choosing = true; render(); } });
   $('prev').addEventListener('click', step(-1));
   $('next').addEventListener('click', step(1));

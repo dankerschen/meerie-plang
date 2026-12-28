@@ -105,38 +105,22 @@ header { display: flex; justify-content: space-between; gap: 12px; }
 #poster h1 { font-size: 22px; text-align: center; }
 #poster-weeks { display: flex; flex-direction: column; gap: 14px; }
 
-/* Start screen: each choice is that child's house in the cage */
+/* Start screen: the cage is the choice, one part for each child */
 .pig { display: block; overflow: visible; }
-#chooser { justify-content: center; overflow-y: auto; gap: 1dvh; }
+#chooser { gap: 1dvh; text-align: center; }
 #chooser h1 { font-family: var(--round); font-size: min(12vw, 6.5dvh); font-weight: 900; line-height: 1; letter-spacing: -.02em; }
-#chooser p { font-size: 20px; color: var(--muted); margin-bottom: 1.5dvh; }
-.choices { display: flex; flex-direction: column; gap: 1.6dvh; }
-.choice {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  min-height: min(132px, 18dvh);
-  padding: 0 14px 0 10px;
-  border-radius: 20px;
-  border-bottom: 7px solid #a9764a; /* the shelf the house stands on */
-  background: var(--kid);
-  color: var(--ink);
-  text-align: left;
-}
-.home { position: relative; flex: none; width: min(104px, 27vw); align-self: flex-end; }
-.home .house { display: block; width: 100%; }
-.home .pig { position: absolute; width: 70%; left: 17%; bottom: -2%; animation: come-out .5s ease-out both; }
-@keyframes come-out { from { transform: translateX(-22%); opacity: 0; } }
-.choice .initial { align-self: center; font-family: var(--round); font-size: 56px; font-weight: 900; line-height: 1; }
-.does { align-self: center; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.does-job { font-size: 16px; font-weight: 700; line-height: 1.2; }
-.does-where { font-size: 14px; }
-.choice.parents { min-height: 56px; align-items: center; justify-content: center; border: 3px solid var(--muted); background: var(--panel); color: var(--text); font-size: 22px; font-weight: 800; margin-top: .6dvh; }
+#choose-week { align-self: center; font-weight: 800; font-size: 17px; }
+#chooser p { font-size: 19px; font-weight: 600; }
+.thing, .walker { pointer-events: none; }
+.pick .zone { font: inherit; color: inherit; cursor: pointer; border: .9cqw solid var(--ink); }
+.pick .zone:active::before { background: var(--kid); }
+.pick .info .initial { font-size: 13cqw; }
+.pick .zone:not(.upper) .info .initial, .pick .zone:not(.upper) .info .emoji { margin-bottom: .5cqw; }
+.choice.parents { flex: none; min-height: 56px; border-radius: 18px; border: 3px solid var(--muted); background: var(--panel); color: var(--text); font-size: 22px; font-weight: 800; }
 
 /* A child's own page */
 body[data-kid] { background: var(--kid-page); --muted: var(--text); --panel: var(--kid-panel); }
 #who { display: flex; align-items: center; gap: 8px; }
-#who .pig { width: 34px; }
 .single .range { font-family: var(--round); }
 .single .cards { gap: 1.4dvh; min-height: 300px; }
 .headline { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
@@ -152,7 +136,6 @@ body[data-kid] { background: var(--kid-page); --muted: var(--text); --panel: var
 .single .mini .job { font-size: 28px; }
 .next-text { font-weight: 700; font-size: 15px; line-height: 1.25; }
 
-@media (prefers-reduced-motion: reduce) { .pig { animation: none !important; } }
 button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* The cage scene. Sizes in cqw follow the width of the cage, on screen and paper. */
@@ -161,11 +144,14 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .stage { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
 .stage .cage { width: min(100cqw, 100cqh * 850 / 880); }
 .cage .frame { position: absolute; inset: 0; width: 100%; height: 100%; }
-.zone { position: absolute; display: flex; justify-content: center; align-items: flex-start; padding-top: 1cqw; border-radius: 1.5cqw; background: color-mix(in srgb, var(--kid) 62%, transparent); mix-blend-mode: multiply; }
+.zone { position: absolute; display: flex; justify-content: center; align-items: flex-start; padding-top: 1cqw; border-radius: 1.5cqw; }
+/* the tint blends with the cage; the words sit on their own card above it, clear of the stairs */
+.zone::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--kid) 62%, transparent); mix-blend-mode: multiply; }
+.zone .info { padding: .4cqw 2cqw 1cqw; border-radius: 2cqw; background: color-mix(in srgb, var(--kid) 45%, white); }
 .info { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 1.5cqw; text-align: center; line-height: 1.1; }
 .info .initial { font-family: var(--round); font-size: 7cqw; font-weight: 900; }
 .info .emoji { font-size: 6cqw; }
-.info .name { font-size: 3.2cqw; font-weight: 800; padding: .3cqw 1.2cqw; border-radius: 1cqw; background: #ffffffd9; }
+.info .name { font-size: 3.2cqw; font-weight: 800; padding: .3cqw 1.2cqw; border-radius: 1cqw; }
 .zone:not(.upper) .info .name { flex-basis: 100%; }
 .thing { position: absolute; height: auto; }
 .thing, .zone { z-index: 1; }
@@ -175,6 +161,9 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .walker .body { position: absolute; inset: 0; transform-origin: 50% 80%; }
 .walker .pose { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; opacity: 0; }
 .walker .pose.on { opacity: 1; }
+/* a guinea pig with two different sides: the left pictures show while it walks left */
+.walker .pose.alt, .walker.two.left .pose { display: none; }
+.walker.two.left .pose.alt { display: block; }
 /* these four are drawn on a larger canvas at the same scale */
 .walker .pose.up, .walker .pose.front, .walker .pose.sleep, .walker .pose.eat { width: 128.571%; height: 148%; }
 /* the new pose fades in on top, the old one goes only afterwards: never see-through */
@@ -190,10 +179,11 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 @keyframes pop { from { scale: .4; opacity: 0; } }
 @keyframes float { from { opacity: 0; } 25% { opacity: 1; } to { translate: 4cqw -8cqw; scale: 1.5; opacity: 0; } }
 /* One child's page: only the own part is coloured. */
-.zone.other { background: color-mix(in srgb, #8b97a8 22%, transparent); }
+.zone.other::before { background: color-mix(in srgb, #8b97a8 22%, transparent); }
+.zone.other .info, .zone.mine .info { background: none; }
+.zone.mine .info { background: color-mix(in srgb, var(--kid) 45%, white); }
 .zone.other .emoji, .zone.other .name { display: none; }
 .zone.mine .name { display: none; }
-.walker.other { opacity: .55; }
 
 /* Cage poster */
 #poster h1 { font-size: 22px; text-align: center; }
@@ -245,7 +235,6 @@ table .job { display: inline-flex; gap: 2px; align-items: center; }
   #poster-weeks { gap: 3mm; }
 }
 
-.home .house { height: auto; }
 table .emoji img { width: 1.5em; height: 1.2em; margin: 0 auto; } /* bowls are low */
 
 @media print {

@@ -1,6 +1,6 @@
 // The two-storey cage as one illustrated scene: the upper floor, the lower left
 // and the lower right. Each part is tinted for the child who does it that week,
-// and that child's guinea pig lives in it.
+// and the family's three guinea pigs roam all of it.
 (function (root) {
   'use strict';
   const R = root.Rotation;
@@ -10,7 +10,7 @@
   const picture = (name, className = '') => `<img class="${className}" src="${IMG}${name}.png" alt="" draggable="false">`;
 
   // Where things are, in pixels of img/cage.png.
-  const GEOMETRY = {"width": 850, "height": 880, "zones": {"upper": [16, 22, 818, 338], "left": [16, 402, 409, 392], "right": [425, 402, 409, 392]}, "furniture": [["castle", 44, 326, 176], ["rack", 248, 316, 150], ["hammock", 438, 326, 196], ["carrot-bowl", 684, 330, 112], ["hay-stand", 36, 736, 130], ["box-house", 180, 736, 160], ["green-bowl", 328, 758, 88], ["cloth-table", 438, 736, 160], ["hay-box", 608, 736, 148], ["green-bowl", 730, 766, 88]], "walks": {"upper": [32, 818, 322, 358, 214], "left": [30, 424, 734, 790, 214], "right": [428, 820, 734, 790, 214]}, "food": {"upper": [323, 740], "left": [101, 372], "right": [682, 774]}};
+  const GEOMETRY = {"width": 850, "height": 880, "zones": {"upper": [16, 22, 818, 338], "left": [16, 402, 409, 392], "right": [425, 402, 409, 392]}, "furniture": [["castle", 44, 326, 176], ["rack", 248, 316, 150], ["hammock", 438, 326, 196], ["carrot-bowl", 588, 330, 112], ["hay-stand", 36, 736, 130], ["box-house", 180, 736, 160], ["green-bowl", 328, 758, 88], ["cloth-table", 438, 736, 160], ["hay-box", 608, 736, 148], ["green-bowl", 730, 766, 88]], "pig": 214, "floors": {"up": [32, 818, 322, 358], "down": [30, 820, 734, 790]}, "ramp": {"down": [450, 778], "up": [710, 372]}, "starts": {"upper": ["up", 425], "left": ["down", 226], "right": ["down", 622]}, "food": {"hay": [["up", 307], ["down", 101]], "bowl": [["up", 644], ["down", 372], ["down", 774]]}};
 
   // Which job (index into R.JOBS) belongs to which part of the cage.
   const PARTS = { upper: 1, left: 0, right: 2 };
@@ -32,22 +32,31 @@
   const ease = (t) => t * t * (3 - 2 * t); // soft start, soft stop
   const POSES = ['stand', 'walk', 'eat', 'sit', 'up', 'groom', 'sleep', 'front'];
 
+  // The three guinea pigs belong to everyone: dark, tan and tri(coloured).
+  const PIGS = ['dark', 'tan', 'tri'];
   // Each one has its own character: the higher the number, the more often.
   const CHARACTER = {
-    P: { wander: 3, dash: 3, popcorn: 3, up: 2, eat: 1, bowl: 1, groom: 1, hello: 1, sit: 1, sleep: .5 },
-    C: { wander: 2, dash: .5, popcorn: 1, up: 1, eat: 3, bowl: 3, groom: 2, hello: 2, sit: 1, sleep: 1 },
-    M: { wander: 2, dash: .5, popcorn: .7, up: 1, eat: 2, bowl: 1, groom: 2, hello: 1, sit: 3, sleep: 3 },
+    tan: { stairs: 2.5, wander: 3, dash: 3, popcorn: 3, up: 2, eat: 1, bowl: 1, groom: 1, hello: 1, sit: 1, sleep: .5 },
+    tri: { stairs: 1.5, wander: 2, dash: .5, popcorn: 1, up: 1, eat: 3, bowl: 3, groom: 2, hello: 2, sit: 1, sleep: 1 },
+    dark: { stairs: 1, wander: 2, dash: .5, popcorn: .7, up: 1, eat: 2, bowl: 1, groom: 2, hello: 1, sit: 3, sleep: 3 },
   };
 
   // Every frame of the walk and every mood is a picture of its own, stacked.
-  const frames = (child) => POSES.map((p) => `<img class="pose ${p}${p === 'stand' ? ' on' : ''}" src="${IMG}pig-${child.toLowerCase()}-${p}.png" alt="" draggable="false">`).join('');
+  // The tricolour one looks different from each side: its "-l" pictures show the left one.
+  const TWO_SIDED = ['tri'];
+  const shot = (pig, p, side = '') => `<img class="pose ${p}${side ? ' alt' : ''}${p === 'stand' ? ' on' : ''}" src="${IMG}pig-${pig}-${p}${side}.png" alt="" draggable="false">`;
+  const frames = (pig) => POSES.map((p) => shot(pig, p) + (TWO_SIDED.includes(pig) ? shot(pig, p, '-l') : '')).join('');
 
-  function live(walker, walk, food) {
-    const child = walker.dataset.child;
+  // Guinea pigs go wherever they like: both floors, with the stairs in between.
+  function live(walker, start) {
+    const who = walker.dataset.pig;
     const body = walker.querySelector('.body');
-    const [from, to, back, front, width] = walk;
-    let x = (from + to - width) / 2 + between(-60, 60);
-    let y = between(back, front);
+    const width = GEOMETRY.pig;
+    const floors = GEOMETRY.floors;
+    let floor = start[0];
+    let planned = floor; // where it will be once the queued steps are done
+    let x = start[1] - width / 2;
+    let y = floors[floor][3] - between(0, 20);
     let facing = 1;
     let last = '';
     const queue = []; // steps: (timeSinceStart, secondsSinceLastFrame) => done?
@@ -62,7 +71,8 @@
       walker.style.left = pct(x, GEOMETRY.width);
       walker.style.bottom = pct(GEOMETRY.height - y, GEOMETRY.height);
       // further back is a little smaller and behind the others
-      walker.style.scale = (.9 + .1 * (y - back) / (front - back || 1)).toFixed(3);
+      const [, , back, front] = floors[floor];
+      walker.style.scale = (.9 + .1 * Math.min(1, Math.max(0, (y - back) / (front - back)))).toFixed(3);
       walker.style.zIndex = Math.round(y);
       body.style.transform = `translateY(${(-lift).toFixed(2)}cqw) rotate(${tilt.toFixed(2)}deg)`;
     };
@@ -101,18 +111,56 @@
       walker.append(node);
       setTimeout(() => node.remove(), seconds * 1000);
     };
-    const anywhere = () => [between(from, to - width), between(back, front)];
-    // Stand at a bowl or the hay, nose first.
-    const reach = (spot) => {
-      const side = x + width / 2 < spot ? 1 : -1;
+    const other = (f) => (f === 'up' ? 'down' : 'up');
+    const spotOn = (f) => [between(floors[f][0], floors[f][1] - width), between(floors[f][2], floors[f][3])];
+    // Up or down the stairs: to the near end, climb, and off at the far end.
+    function climb(to, speed) {
+      const from = other(to);
+      const [ax, ay] = GEOMETRY.ramp[from];
+      const [bx, by] = GEOMETRY.ramp[to];
+      goTo(ax - width / 2, ay, speed);
+      let time;
+      queue.push((t) => {
+        time ??= Math.hypot(bx - ax, by - ay) / (speed * .7);
+        face(bx > ax ? 1 : -1);
+        const k = Math.min(1, t / time);
+        x = ax - width / 2 + (bx - ax) * ease(k);
+        y = ay + (by - ay) * ease(k);
+        floor = k < .5 ? from : to;
+        const step = ease(k) * Math.hypot(bx - ax, by - ay) / 34 * Math.PI;
+        pose(k < 1 && Math.sin(step) > 0 ? 'walk' : 'stand', false);
+        // nose up going up, nose down going down; flattening out at both ends
+        place(Math.abs(Math.sin(step)) * .4, (to === 'up' ? -36 : 36) * Math.min(1, Math.min(k, 1 - k) * 6));
+        return k === 1;
+      });
+      planned = to;
+    }
+    function walkTo(f, tx, ty, speed) {
+      if (f !== planned) climb(f, speed);
+      goTo(tx, ty, speed);
+    }
+    const anywhere = (change = .3) => {
+      const f = Math.random() < change ? other(planned) : planned;
+      return [f, ...spotOn(f)];
+    };
+    // Stand at a bowl or the hay, nose first; mostly on the floor it is on already.
+    const reach = (spots, speed = 150) => {
+      const near = spots.filter(([f]) => f === planned);
+      const list = near.length && Math.random() < .7 ? near : spots;
+      const [f, spot] = list[Math.floor(Math.random() * list.length)];
+      const [from, to, back, front] = floors[f];
+      // which side it arrives from: the stairs, or where it is now
+      const comingFrom = f === planned ? x + width / 2 : GEOMETRY.ramp[f][0];
+      const side = comingFrom < spot ? 1 : -1;
       const tx = Math.min(to - width, Math.max(from, side > 0 ? spot - width * .88 : spot - width * .12));
-      goTo(tx, back + (front - back) * .25, 150);
+      walkTo(f, tx, back + (front - back) * .25, speed);
       queue.push(() => { face(spot > x + width / 2 ? 1 : -1); return true; });
     };
 
     const DOES = {
-      wander: () => { goTo(...anywhere(), between(90, 150)); hold('stand', between(.6, 1.8)); },
-      dash: () => { for (let i = 0; i < 3; i++) goTo(...anywhere(), between(330, 430)); hold('stand', 1); },
+      wander: () => { walkTo(...anywhere(), between(90, 150)); hold('stand', between(.6, 1.8)); },
+      stairs: () => { climb(other(planned), 130); goTo(...spotOn(planned), 120); hold('stand', between(.5, 1.2)); },
+      dash: () => { for (let i = 0; i < 3; i++) goTo(...spotOn(planned), between(330, 430)); hold('stand', 1); },
       popcorn: () => {
         const jumps = 2 + Math.floor(Math.random() * 3);
         queue.push((t) => {
@@ -125,8 +173,8 @@
         });
         hold('stand', .8);
       },
-      eat: () => { reach(food[0]); hold('eat', between(3, 6), (t) => [0, Math.sin(t * 13) * .7]); },
-      bowl: () => { reach(food[1]); hold('eat', between(2.5, 5), (t) => [-Math.abs(Math.sin(t * 9)) * .35, 0]); },
+      eat: () => { reach(GEOMETRY.food.hay); hold('eat', between(3, 6), (t) => [0, Math.sin(t * 13) * .7]); },
+      bowl: () => { reach(GEOMETRY.food.bowl); hold('eat', between(2.5, 5), (t) => [-Math.abs(Math.sin(t * 9)) * .35, 0]); },
       groom: () => hold('groom', between(2.5, 4.5), (t) => [0, Math.sin(t * 8) * 1.3]),
       up: () => hold('up', between(1.8, 3.2), (t) => [0, Math.sin(t * 2.2) * 1.5]),
       hello: () => { queue.push(() => { bubble('wiik!', 'say', 1.8); return true; }); hold('front', between(2, 3), (t) => [t < .5 ? Math.sin(t * Math.PI * 4) ** 2 * 1.2 : 0, 0]); },
@@ -141,11 +189,11 @@
     };
 
     function choose() {
-      const options = Object.entries(CHARACTER[child]).filter(([name]) => name !== last);
+      const options = Object.entries(CHARACTER[who]).filter(([name]) => name !== last);
       let roll = Math.random() * options.reduce((sum, [, w]) => sum + w, 0);
       const [name] = options.find(([, w]) => (roll -= w) <= 0) || options[0];
       // after standing still for long, stretch the legs first
-      if (['sleep', 'sit', 'groom'].includes(last) && ['sleep', 'sit', 'groom'].includes(name)) goTo(...anywhere(), 110);
+      if (['sleep', 'sit', 'groom'].includes(last) && ['sleep', 'sit', 'groom'].includes(name)) goTo(...spotOn(planned), 110);
       last = name;
       walker.dataset.does = name;
       DOES[name]();
@@ -173,13 +221,14 @@
   }
 
   // ---- The scene -----------------------------------------------------------
-  function zone(part, week, mine) {
+  function zone(part, week, mine, pick) {
     const job = R.JOBS[PARTS[part]];
     const child = R.CHILDREN[R.childFor(PARTS[part], week)];
-    const node = el('div', `zone ${part}`);
+    const node = el(pick ? 'button' : 'div', `zone ${part}`);
     node.dataset.child = child;
     if (mine) node.classList.add(child === mine ? 'mine' : 'other');
-    node.setAttribute('role', 'group');
+    if (pick) node.addEventListener('click', () => pick(child));
+    else node.setAttribute('role', 'group');
     node.setAttribute('aria-label', `${TITLES[part]}: ${child}, ${job.name}`);
     node.style.cssText = box(...GEOMETRY.zones[part]);
     const info = el('div', 'info');
@@ -192,35 +241,36 @@
 
   // mine: 'P', 'C' or 'M' to stand out, or null to colour all three parts.
   // still: no movement (for paper).
-  root.cage = function (week, mine = null, still = false) {
-    const scene = el('div', 'cage');
+  // pick: on the start screen each part is a button that chooses its child.
+  root.cage = function (week, mine = null, still = false, pick = null) {
+    const scene = el('div', pick ? 'cage pick' : 'cage');
     scene.style.aspectRatio = `${GEOMETRY.width} / ${GEOMETRY.height}`;
     scene.innerHTML = `<img class="frame" src="${IMG}cage.svg" alt="">`;
-    for (const part of Object.keys(PARTS)) scene.append(zone(part, week, mine));
+    for (const part of Object.keys(PARTS)) scene.append(zone(part, week, mine, pick));
     for (const [name, x, floor, w] of GEOMETRY.furniture) {
       scene.insertAdjacentHTML('beforeend', picture(name, 'thing'));
       scene.lastElementChild.style.cssText = `left:${pct(x, GEOMETRY.width)};bottom:${pct(GEOMETRY.height - floor, GEOMETRY.height)};width:${pct(w, GEOMETRY.width)}`;
     }
-    for (const part of Object.keys(PARTS)) {
-      const child = R.CHILDREN[R.childFor(PARTS[part], week)];
-      const [from, to, back, front, width] = GEOMETRY.walks[part];
+    Object.keys(PARTS).forEach((part, n) => {
+      const pig = PIGS[(n + week) % PIGS.length];
+      const [floor, middle] = GEOMETRY.starts[part];
+      const front = GEOMETRY.floors[floor][3];
+      const width = GEOMETRY.pig;
       const walker = el('div', 'walker');
-      walker.dataset.child = child;
+      walker.dataset.pig = pig;
+      if (TWO_SIDED.includes(pig)) walker.classList.add('two');
       walker.dataset.pose = 'stand';
-      if (mine && child !== mine) walker.classList.add('other');
-      walker.style.cssText = `left:${pct((from + to - width) / 2, GEOMETRY.width)};bottom:${pct(GEOMETRY.height - front, GEOMETRY.height)};width:${pct(width, GEOMETRY.width)};z-index:${front}`;
-      walker.innerHTML = `<div class="turn"><div class="body">${frames(child)}</div></div>`;
+      walker.style.cssText = `left:${pct(middle - width / 2, GEOMETRY.width)};bottom:${pct(GEOMETRY.height - front, GEOMETRY.height)};width:${pct(width, GEOMETRY.width)};z-index:${front}`;
+      walker.innerHTML = `<div class="turn"><div class="body">${frames(pig)}</div></div>`;
       scene.append(walker);
-      if (!still && !calm()) live(walker, GEOMETRY.walks[part], GEOMETRY.food[part]);
-    }
+      if (!still && !calm()) live(walker, [floor, middle]);
+    });
     // the low glass front goes over everything: that puts it all inside the cage
     scene.insertAdjacentHTML('beforeend', `<img class="glass" src="${IMG}cage-front.svg" alt="">`);
     return scene;
   };
 
-  const pig = (child, pose = 'stand') => picture(`pig-${child.toLowerCase()}-${pose}`, 'pig');
-  // The child's house on the start screen, with its guinea pig in front of the door.
-  root.meerieHome = (child) => `<span class="home" aria-hidden="true">${picture('house-front', 'house')}${pig(child)}</span>`;
+  const pig = (name, pose = 'stand') => picture(`pig-${name}-${pose}`, 'pig');
   root.meeriePic = picture;
   root.meeriePig = pig;
   root.cagePartOf = (childIndex, week) => Object.keys(PARTS).find((p) => R.childFor(PARTS[p], week) === childIndex);
