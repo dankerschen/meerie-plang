@@ -139,8 +139,9 @@ body[data-kid] { background: var(--kid-page); --muted: var(--text); --panel: var
 #who .pig { width: 34px; }
 .single .range { font-family: var(--round); }
 .single .cards { gap: 1.4dvh; min-height: 300px; }
-.headline { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center; }
-.headline-emoji { font-size: min(19vw, 10dvh); line-height: 1.1; }
+.headline { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.headline-emoji { font-size: min(14vw, 7dvh); line-height: 1.1; }
+@media (max-height: 700px) { .headline-emoji { font-size: 5dvh; } }
 .headline h1 { font-family: var(--round); font-size: min(11vw, 5.6dvh); font-weight: 900; line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .headline h1.long { font-size: min(6.2vw, 3.4dvh); line-height: 1.15; }
 .headline p { font-size: 18px; font-weight: 600; margin-top: 4px; }
