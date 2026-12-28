@@ -10,7 +10,7 @@
   const picture = (name, className = '') => `<img class="${className}" src="${IMG}${name}.png" alt="" draggable="false">`;
 
   // Where things are, in pixels of img/cage.webp.
-  const GEOMETRY = {"width": 850, "height": 880, "zones": {"upper": [28, 26, 796, 336], "left": [28, 394, 398, 390], "right": [426, 394, 398, 390]}, "furniture": [["castle", 44, 326, 176], ["rack", 248, 316, 150], ["hammock", 438, 326, 196], ["carrot-bowl", 588, 330, 112], ["hay-stand", 36, 736, 130], ["box-house", 180, 736, 160], ["green-bowl", 328, 758, 88], ["cloth-table", 438, 736, 160], ["hay-box", 608, 736, 148], ["green-bowl", 730, 766, 88]], "pig": 214, "floors": {"up": [32, 818, 322, 358], "down": [30, 820, 734, 790]}, "ramp": {"down": [471, 728], "up": [705, 318]}, "starts": {"upper": ["up", 425], "left": ["down", 226], "right": ["down", 622]}, "food": {"hay": [["up", 307], ["down", 101]], "bowl": [["up", 644], ["down", 372], ["down", 774]]}};
+  const GEOMETRY = {"width": 850, "height": 880, "zones": {"upper": [28, 26, 796, 336], "left": [28, 394, 398, 390], "right": [426, 394, 398, 390]}, "furniture": [["castle", 44, 326, 176], ["rack", 248, 318, 130], ["hammock", 392, 326, 180], ["carrot-bowl", 646, 340, 92], ["box-house", 178, 730, 156], ["tray-stand", 34, 766, 140], ["green-bowl", 440, 776, 84], ["cloth-table", 556, 732, 158], ["hay-box", 704, 760, 122]], "pig": 214, "floors": {"up": [32, 818, 322, 358], "down": [30, 820, 734, 790]}, "ramp": {"down": [471, 728], "up": [705, 318]}, "starts": {"upper": ["up", 425], "left": ["down", 226], "right": ["down", 622]}, "food": {"hay": [["up", 312], ["down", 765], ["down", 104]], "bowl": [["up", 692], ["down", 482]]}};
 
   // Which job (index into R.JOBS) belongs to which part of the cage.
   const PARTS = { upper: 1, left: 0, right: 2 };
@@ -177,7 +177,7 @@
         hold('stand', .8);
       },
       eat: () => { reach(GEOMETRY.food.hay); hold('eat', between(3, 6), (t) => [0, Math.sin(t * 13) * .7]); },
-      bowl: () => { reach(GEOMETRY.food.bowl); hold('eat', between(2.5, 5), (t) => [-Math.abs(Math.sin(t * 9)) * .35, 0]); },
+      bowl: () => { reach(GEOMETRY.food.bowl); hold('stand', between(2.5, 5), (t) => [-Math.abs(Math.sin(t * 7)) * .3, 9]); },
       groom: () => hold('groom', between(2.5, 4.5), (t) => [0, Math.sin(t * 8) * 1.3]),
       up: () => hold('up', between(1.8, 3.2), (t) => [0, Math.sin(t * 2.2) * 1.5]),
       hello: () => { queue.push(() => { bubble('wiik!', 'say', 1.8); return true; }); hold('front', between(2, 3), (t) => [t < .5 ? Math.sin(t * Math.PI * 4) ** 2 * 1.2 : 0, 0]); },
