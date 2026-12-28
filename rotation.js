@@ -11,7 +11,7 @@
   const JOBS = [
     { icon: 'basket', name: 'Wäsch maachen' },
     { icon: 'broom', name: 'Botzen' },
-    { icon: 'bin', name: 'Meerschwéngchen-Offall erausdroen' },
+    { icon: 'bin', name: 'Poubelle erausdroen' },
   ];
 
   const toDay = (year, month, date) => Date.UTC(year, month - 1, date) / MS_PER_DAY;

@@ -139,7 +139,7 @@ body[data-kid] { background: var(--kid-page); --muted: var(--text); --panel: var
 #who .pig { width: 34px; }
 .single .range { font-family: var(--round); }
 .single .cards { gap: 1.4dvh; min-height: 300px; }
-.headline { display: flex; align-items: center; gap: 14px; }
+.headline { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center; }
 .headline-emoji { font-size: min(19vw, 10dvh); line-height: 1.1; }
 .headline h1 { font-family: var(--round); font-size: min(11vw, 5.6dvh); font-weight: 900; line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .headline h1.long { font-size: min(6.2vw, 3.4dvh); line-height: 1.15; }
@@ -167,14 +167,27 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .info .name { font-size: 3.2cqw; font-weight: 800; padding: .3cqw 1.2cqw; border-radius: 1cqw; background: #ffffffd9; }
 .zone:not(.upper) .info .name { flex-basis: 100%; }
 .thing { position: absolute; height: auto; }
-.walker { position: absolute; transition-property: left; transition-timing-function: linear; }
-.walker img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
-.walker.left img { transform: scaleX(-1); }
-.walker[data-pose="sit"] img { animation: breathe 2.4s ease-in-out infinite; }
-.walker[data-pose="eat"] img { animation: nibble .42s ease-in-out infinite; }
-.walker[data-pose="walk"] img { translate: 0 -3%; }
-@keyframes breathe { 50% { scale: 1.02 .96; } }
-@keyframes nibble { 50% { translate: 0 2.5%; scale: 1.01 .985; } }
+.thing, .zone { z-index: 1; }
+.walker { position: absolute; aspect-ratio: 7 / 5; transform-origin: 50% 100%; }
+.walker .turn { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.walker.left .turn { transform: scaleX(-1); }
+.walker .body { position: absolute; inset: 0; transform-origin: 50% 80%; }
+.walker .pose { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; opacity: 0; }
+.walker .pose.on { opacity: 1; }
+/* these four are drawn on a larger canvas at the same scale */
+.walker .pose.up, .walker .pose.front, .walker .pose.sleep, .walker .pose.eat { width: 128.571%; height: 148%; }
+/* the new pose fades in on top, the old one goes only afterwards: never see-through */
+.walker.soft .pose { transition: opacity 0s .16s; }
+.walker.soft .pose.on { z-index: 1; transition: opacity .16s ease; }
+.walker[data-pose="sit"] .body, .walker[data-pose="sleep"] .body { animation: breathe 2.6s ease-in-out infinite; }
+.glass { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 900; pointer-events: none; }
+.zone .info { position: relative; }
+.bubble { position: absolute; z-index: 2; pointer-events: none; font-family: var(--round); font-weight: 900; color: var(--ink); }
+.bubble.say { left: 50%; bottom: 112%; translate: -50% 0; padding: .4cqw 1.6cqw; border: .4cqw solid var(--ink); border-radius: 3cqw; background: #fff; font-size: 3.4cqw; animation: pop .25s ease-out; }
+.bubble.snore { left: 72%; bottom: 70%; font-size: 4cqw; animation: float 1.6s ease-out forwards; }
+@keyframes breathe { 50% { scale: 1.025 .955; } }
+@keyframes pop { from { scale: .4; opacity: 0; } }
+@keyframes float { from { opacity: 0; } 25% { opacity: 1; } to { translate: 4cqw -8cqw; scale: 1.5; opacity: 0; } }
 /* One child's page: only the own part is coloured. */
 .zone.other { background: color-mix(in srgb, #8b97a8 22%, transparent); }
 .zone.other .emoji, .zone.other .name { display: none; }
@@ -187,7 +200,7 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .poster-week h2 { background: var(--week); color: var(--ink); border-radius: 10px; text-align: center; font-size: 18px; margin-bottom: 4px; }
 .poster-week .cage { background: #fff; }
 
-@media (prefers-reduced-motion: reduce) { .walker img { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .walker * { animation: none !important; transition: none !important; } }
 
 /* Year plan */
 #plan h1 { font-size: 22px; text-align: center; }

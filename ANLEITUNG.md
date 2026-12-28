@@ -22,7 +22,7 @@ Besides the family app at the main address, each child has their own: add `p/`, 
 
 ## Jobs
 
-🧺 Wäsch maachen, 🧹 Botzen, 🗑️ Meerschwéngchen-Offall erausdroen. Each job belongs to one part of the cage: 🧺 lower left, 🧹 upper floor, 🗑️ lower right.
+🧺 Wäsch maachen, 🧹 Botzen, 🗑️ Poubelle erausdroen. Each job belongs to one part of the cage: 🧺 lower left, 🧹 upper floor, 🗑️ lower right.
 
 ## Views
 
