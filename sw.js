@@ -1,11 +1,11 @@
 // Network first, cache as fallback: a new version reaches the phones the next
 // time they are online, and the app still opens in aeroplane mode.
-const CACHE = 'meerie-plang-v2'; // change only to throw away old cached files
+const CACHE = 'meerie-plang-v4'; // change only to throw away old cached files
 const FILES = [
   './', './index.html', './style.css', './app.js', './rotation.js', './cage.js',
   './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
   ...[...['dark', 'tan', 'tri'].flatMap((k) => ['stand', 'walk', 'eat', 'sit', 'up', 'groom', 'sleep', 'front'].map((pose) => `pig-${k}-${pose}`)), 'castle', 'rack', 'hammock', 'carrot-bowl', 'hay-stand', 'box-house',
-    'green-bowl', 'cloth-table', 'hay-box', 'basket', 'broom', 'bin'].map((n) => `./img/${n}.png`), ...['stand', 'walk', 'eat', 'sit', 'up', 'groom', 'sleep', 'front'].map((p) => `./img/pig-tri-${p}-l.png`), './img/cage.svg', './img/cage-front.svg',
+    'green-bowl', 'cloth-table', 'hay-box', 'basket', 'broom', 'bin'].map((n) => `./img/${n}.png`), ...['stand', 'walk', 'eat', 'sit', 'up', 'groom', 'sleep', 'front'].map((p) => `./img/pig-tri-${p}-l.png`), './img/cage.webp', './img/cage-front.svg',
   ...['p', 'c', 'm'].flatMap((k) => [
     `./${k}/`, `./${k}/index.html`, `./${k}/manifest.webmanifest`,
     `./icons/${k}-180.png`, `./icons/${k}-192.png`, `./icons/${k}-512.png`,

@@ -9,8 +9,8 @@
   const IMG = new URL('img/', document.currentScript.src).href;
   const picture = (name, className = '') => `<img class="${className}" src="${IMG}${name}.png" alt="" draggable="false">`;
 
-  // Where things are, in pixels of img/cage.png.
-  const GEOMETRY = {"width": 850, "height": 880, "zones": {"upper": [16, 22, 818, 338], "left": [16, 402, 409, 392], "right": [425, 402, 409, 392]}, "furniture": [["castle", 44, 326, 176], ["rack", 248, 316, 150], ["hammock", 438, 326, 196], ["carrot-bowl", 588, 330, 112], ["hay-stand", 36, 736, 130], ["box-house", 180, 736, 160], ["green-bowl", 328, 758, 88], ["cloth-table", 438, 736, 160], ["hay-box", 608, 736, 148], ["green-bowl", 730, 766, 88]], "pig": 214, "floors": {"up": [32, 818, 322, 358], "down": [30, 820, 734, 790]}, "ramp": {"down": [450, 778], "up": [710, 372]}, "starts": {"upper": ["up", 425], "left": ["down", 226], "right": ["down", 622]}, "food": {"hay": [["up", 307], ["down", 101]], "bowl": [["up", 644], ["down", 372], ["down", 774]]}};
+  // Where things are, in pixels of img/cage.webp.
+  const GEOMETRY = {"width": 850, "height": 880, "zones": {"upper": [28, 26, 796, 336], "left": [28, 394, 398, 390], "right": [426, 394, 398, 390]}, "furniture": [["castle", 44, 326, 176], ["rack", 248, 316, 150], ["hammock", 438, 326, 196], ["carrot-bowl", 588, 330, 112], ["hay-stand", 36, 736, 130], ["box-house", 180, 736, 160], ["green-bowl", 328, 758, 88], ["cloth-table", 438, 736, 160], ["hay-box", 608, 736, 148], ["green-bowl", 730, 766, 88]], "pig": 214, "floors": {"up": [32, 818, 322, 358], "down": [30, 820, 734, 790]}, "ramp": {"down": [471, 728], "up": [705, 318]}, "starts": {"upper": ["up", 425], "left": ["down", 226], "right": ["down", 622]}, "food": {"hay": [["up", 307], ["down", 101]], "bowl": [["up", 644], ["down", 372], ["down", 774]]}};
 
   // Which job (index into R.JOBS) belongs to which part of the cage.
   const PARTS = { upper: 1, left: 0, right: 2 };
@@ -58,6 +58,7 @@
     let x = start[1] - width / 2;
     let y = floors[floor][3] - between(0, 20);
     let facing = 1;
+    let climbing = false;
     let last = '';
     const queue = []; // steps: (timeSinceStart, secondsSinceLastFrame) => done?
 
@@ -73,7 +74,8 @@
       // further back is a little smaller and behind the others
       const [, , back, front] = floors[floor];
       walker.style.scale = (.9 + .1 * Math.min(1, Math.max(0, (y - back) / (front - back)))).toFixed(3);
-      walker.style.zIndex = Math.round(y);
+      walker.style.zIndex = climbing ? 1 : Math.round(y);
+      if (climbing) walker.style.scale = '.86';
       body.style.transform = `translateY(${(-lift).toFixed(2)}cqw) rotate(${tilt.toFixed(2)}deg)`;
     };
     const face = (direction) => {
@@ -127,6 +129,7 @@
         x = ax - width / 2 + (bx - ax) * ease(k);
         y = ay + (by - ay) * ease(k);
         floor = k < .5 ? from : to;
+        climbing = k < 1;
         const step = ease(k) * Math.hypot(bx - ax, by - ay) / 34 * Math.PI;
         pose(k < 1 && Math.sin(step) > 0 ? 'walk' : 'stand', false);
         // nose up going up, nose down going down; flattening out at both ends
@@ -245,7 +248,7 @@
   root.cage = function (week, mine = null, still = false, pick = null) {
     const scene = el('div', pick ? 'cage pick' : 'cage');
     scene.style.aspectRatio = `${GEOMETRY.width} / ${GEOMETRY.height}`;
-    scene.innerHTML = `<img class="frame" src="${IMG}cage.svg" alt="">`;
+    scene.innerHTML = `<img class="frame" src="${IMG}cage.webp" alt="">`;
     for (const part of Object.keys(PARTS)) scene.append(zone(part, week, mine, pick));
     for (const [name, x, floor, w] of GEOMETRY.furniture) {
       scene.insertAdjacentHTML('beforeend', picture(name, 'thing'));

@@ -112,7 +112,7 @@ header { display: flex; justify-content: space-between; gap: 12px; }
 #choose-week { align-self: center; font-weight: 800; font-size: 17px; }
 #chooser p { font-size: 19px; font-weight: 600; }
 .thing, .walker { pointer-events: none; }
-.pick .zone { font: inherit; color: inherit; cursor: pointer; border: .9cqw solid var(--ink); }
+.pick .zone { background: none; padding-inline: 0; font: inherit; color: inherit; cursor: pointer; border: .9cqw solid var(--ink); }
 .pick .zone:active::before { background: var(--kid); }
 .pick .info .initial { font-size: 13cqw; }
 .pick .zone:not(.upper) .info .initial, .pick .zone:not(.upper) .info .emoji { margin-bottom: .5cqw; }
@@ -146,7 +146,7 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .cage .frame { position: absolute; inset: 0; width: 100%; height: 100%; }
 .zone { position: absolute; display: flex; justify-content: center; align-items: flex-start; padding-top: 1cqw; border-radius: 1.5cqw; }
 /* the tint blends with the cage; the words sit on their own card above it, clear of the stairs */
-.zone::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--kid) 62%, transparent); mix-blend-mode: multiply; }
+.zone::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--kid) 40%, transparent); mix-blend-mode: multiply; }
 .zone .info { padding: .4cqw 2cqw 1cqw; border-radius: 2cqw; background: color-mix(in srgb, var(--kid) 45%, white); }
 .info { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 1.5cqw; text-align: center; line-height: 1.1; }
 .info .initial { font-family: var(--round); font-size: 7cqw; font-weight: 900; }
@@ -154,7 +154,8 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .info .name { font-size: 3.2cqw; font-weight: 800; padding: .3cqw 1.2cqw; border-radius: 1cqw; }
 .zone:not(.upper) .info .name { flex-basis: 100%; }
 .thing { position: absolute; height: auto; }
-.thing, .zone { z-index: 1; }
+.zone { z-index: 1; }
+.thing { z-index: 2; }
 .walker { position: absolute; aspect-ratio: 7 / 5; transform-origin: 50% 100%; }
 .walker .turn { position: absolute; inset: 0; transform-origin: 50% 100%; }
 .walker.left .turn { transform: scaleX(-1); }
