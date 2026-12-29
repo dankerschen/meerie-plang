@@ -18,6 +18,7 @@
   let view = fixed || load(); // 'P' | 'C' | 'M' | 'all' | null (not chosen yet)
   let choosing = !view;
   let shown = null;    // Monday being browsed; null = always follow the current week
+  const BASE = document.currentScript.src; // the p/, c/ and m/ apps sit one folder down
   let planYear = null; // set while the year plan is open
   let poster = false;  // the cage poster is open
 
@@ -151,6 +152,30 @@
     }));
   }
 
+  // In the iPhone Home Screen app print() does nothing. There the button hands a
+  // ready-made PDF to the share sheet, which has "Print". The PDF is loaded when the
+  // screen opens, because iOS only allows sharing directly on the tap.
+  const standalone = navigator.standalone === true;
+  const pdfs = new Map();
+  const pdfName = () => `Meerie-Plang-${poster ? 'Kafeg' : planYear}.pdf`;
+
+  function readyPrint(button) {
+    const name = pdfName();
+    button.disabled = standalone && !pdfs.get(name);
+    if (!standalone || pdfs.has(name)) return;
+    pdfs.set(name, null);
+    fetch(new URL(name, BASE))
+      .then((response) => (response.ok ? response.blob() : Promise.reject()))
+      .then((blob) => { pdfs.set(name, new File([blob], name, { type: 'application/pdf' })); render(); })
+      .catch(() => pdfs.delete(name)); // tried again the next time the screen is drawn
+  }
+
+  function printPage() {
+    const file = pdfs.get(pdfName());
+    if (file && navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch(() => {});
+    else print();
+  }
+
   function render() {
     const screen = poster ? 'poster' : planYear !== null ? 'plan' : choosing ? 'chooser' : 'week';
     for (const id of ['chooser', 'week', 'plan', 'poster']) $(id).hidden = id !== screen;
@@ -161,8 +186,8 @@
     if (screen === 'chooser') renderChooser();
     else { $('choose-cage').replaceChildren(); delete $('choose-cage').dataset.key; }
     if (screen === 'week') renderWeek();
-    if (screen === 'plan') renderPlan();
-    if (screen === 'poster') renderPoster();
+    if (screen === 'plan') { renderPlan(); readyPrint($('print')); }
+    if (screen === 'poster') { renderPoster(); readyPrint($('poster-print')); }
     const background = getComputedStyle(document.body).backgroundColor;
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = background;
   }
@@ -189,10 +214,10 @@
   $('back').addEventListener('click', () => { planYear = null; render(); });
   $('year-prev').addEventListener('click', () => { planYear -= 1; render(); });
   $('year-next').addEventListener('click', () => { planYear += 1; render(); });
-  $('print').addEventListener('click', () => print());
+  $('print').addEventListener('click', printPage);
   $('open-poster').addEventListener('click', () => { poster = true; render(); scrollTo(0, 0); });
   $('poster-back').addEventListener('click', () => { poster = false; render(); });
-  $('poster-print').addEventListener('click', () => print());
+  $('poster-print').addEventListener('click', printPage);
 
   render();
 
