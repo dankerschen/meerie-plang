@@ -19,9 +19,10 @@
 <body data-child="P">
   <!-- First start: who uses this phone? -->
   <main id="chooser" class="screen" hidden>
+    <button id="chooser-back" class="pill" hidden>‹ Zréck</button>
     <h1>Meerie Plang</h1>
     <div id="choose-week" class="letter"></div>
-    <p>Wien bass du? Tipp op däin Deel.</p>
+    <p id="chooser-ask" role="status"></p>
     <div id="choose-cage" class="stage"></div>
     <button class="choice parents" data-view="all">Elteren</button>
   </main>
@@ -29,7 +30,7 @@
   <!-- One child, or the parents' overview -->
   <main id="week" class="screen" hidden>
     <header>
-      <button id="who" class="pill" aria-label="Usiicht wiesselen"></button>
+      <button id="who" class="pill"></button>
       <button id="today" class="pill">Haut</button>
     </header>
 
@@ -49,9 +50,11 @@
       <div id="next-cards" class="next-cards"></div>
     </section>
 
+    <p id="help" class="help">Mam Fanger wëschen: aner Woch. Uewe lénks: Usiicht wiesselen.</p>
+
     <div class="links">
-      <button id="open-plan" class="pill">🖨️ Joresplang</button>
-      <button id="open-poster" class="pill">🖨️ Kafeg-Plang</button>
+      <button id="open-plan" class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Joresplang</button>
+      <button id="open-poster" class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Kafeg-Plang</button>
     </div>
   </main>
 
@@ -59,8 +62,9 @@
   <main id="plan" class="screen" hidden>
     <header class="no-print">
       <button id="back" class="pill">‹ Zréck</button>
-      <button id="print" class="pill">🖨️ Drécken</button>
+      <button id="print" class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Drécken</button>
     </header>
+    <p id="print-note" class="print-note no-print" role="status" hidden></p>
     <div class="yearnav no-print">
       <button id="year-prev" class="arrow-btn" aria-label="D'Joer virdrun">‹</button>
       <div id="year-label" class="range"></div>
@@ -75,8 +79,9 @@
   <main id="poster" class="screen" hidden>
     <header class="no-print">
       <button id="poster-back" class="pill">‹ Zréck</button>
-      <button id="poster-print" class="pill">🖨️ Drécken</button>
+      <button id="poster-print" class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Drécken</button>
     </header>
+    <p id="poster-note" class="print-note no-print" role="status" hidden></p>
     <h1>Wien mécht wéi en Deel vum Kafeg?</h1>
     <div id="poster-weeks"></div>
     <p class="legend"><img class="key" src="../img/basket.png" alt=""> Wäsch maachen · <img class="key" src="../img/broom.png" alt=""> Botzen · <img class="key" src="../img/bin.png" alt=""> Poubelle erausdroen</p>

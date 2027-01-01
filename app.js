@@ -31,6 +31,13 @@
     return node;
   }
 
+  // A child's own app has nothing to switch, so the initial is not a button there.
+  if (fixed) {
+    const label = el('span', 'pill fixed');
+    label.id = 'who';
+    $('who').replaceWith(label);
+  }
+
   function jobNodes(job) {
     const wrap = el('span', 'job');
     wrap.setAttribute('role', 'img');
@@ -48,16 +55,36 @@
     return node;
   }
 
+  // A week across New Year names both years.
+  function dates(monday) {
+    const [a, b] = [monday, monday + 6].map((day) => R.parts(day).year);
+    if (a === b) return R.range(monday);
+    return `${R.shortDate(monday)}${a % 100} – ${R.shortDate(monday + 6)}${b % 100}`;
+  }
+
+  // A first tap on a part asks, a second one on the same part decides whose phone this is.
+  let asked = null;
+  function ask(child) {
+    if (child === asked) { choose(child); return; }
+    asked = child;
+    $('chooser-ask').textContent = `Bass du ${child}? Tipp nach eng Kéier.`;
+    for (const zone of $('choose-cage').querySelectorAll('.zone')) zone.classList.toggle('asked', zone.dataset.child === child);
+  }
+
   // Start screen: the cage itself. Each one taps the part that is theirs this week.
   function renderChooser() {
     const monday = currentMonday();
     const week = R.weekIndex(monday);
     $('choose-week').dataset.week = R.LETTERS[week];
-    $('choose-week').textContent = `Woch ${R.LETTERS[week]}, ${R.range(monday)}`;
+    $('choose-week').textContent = `Woch ${R.LETTERS[week]}, ${dates(monday)}`;
+    $('chooser-back').hidden = !view;
+    if (!asked) $('chooser-ask').textContent = 'Wien bass du? Tipp op däin Deel.';
     // as on the week screen: only rebuild when something changed
     if ($('choose-cage').dataset.key === `${week}`) return;
     $('choose-cage').dataset.key = `${week}`;
-    const scene = cage(week, null, false, (child) => choose(child));
+    const scene = cage(week, null, false, ask);
+    asked = null;
+    $('chooser-ask').textContent = 'Wien bass du? Tipp op däin Deel.';
     $('choose-cage').replaceChildren(scene);
   }
 
@@ -90,10 +117,14 @@
 
     $('letter').dataset.week = R.LETTERS[week];
     $('week').classList.toggle('single', single);
-    $('who').textContent = fixed ? fixed : (single ? view : 'Elteren') + ' ▾';
-    $('who').classList.toggle('fixed', !!fixed);
-    $('range').textContent = R.range(monday);
-    $('letter').textContent = `Woch ${R.LETTERS[week]}` + (monday === currentMonday() ? ', dës Woch' : '');
+    const who = single ? view : 'Elteren';
+    $('who').textContent = fixed ? fixed : `${who} ▾`;
+    if (!fixed) $('who').setAttribute('aria-label', `${who}, Usiicht wiesselen`);
+    $('range').textContent = dates(monday);
+    $('range').classList.toggle('long', dates(monday) !== R.range(monday));
+    const away = (monday - currentMonday()) / 7;
+    const which = { '-1': 'Woch virdrun', 0: 'dës Woch', 1: 'nächst Woch' }[away] ?? 'net dës Woch';
+    $('letter').textContent = `Woch ${R.LETTERS[week]}, ${which}`;
     $('today').disabled = monday === currentMonday();
 
     // Only rebuild when something changed, so the guinea pigs are not put back
@@ -103,13 +134,22 @@
       $('cards').dataset.key = key;
       $('cards').replaceChildren(...(single ? [headline(children[0], week)] : []), stage(cage(week, single ? view : null)));
     }
+    // "next week" only holds while this week is on screen
+    $('next-letter').previousSibling.textContent = away === 0 ? 'Nächst Woch' : 'D’Woch duerno';
     $('next-letter').textContent = `, Woch ${R.LETTERS[nextWeek]}`;
     $('next-cards').replaceChildren(...children.map((i) => mini(i, nextWeek)));
-    if (single) {
+    if (!single) {
+      children.forEach((i, n) => {
+        const card = $('next-cards').children[n];
+        card.querySelector('.job').setAttribute('aria-hidden', 'true'); // the name below says it
+        card.append(el('span', 'job-name', R.jobFor(i, nextWeek).name));
+      });
+    } else {
       const job = R.jobFor(children[0], nextWeek);
       $('next-cards').firstChild.append(el('span', 'next-text', `${job.name}, ${cagePartTitle(cagePartOf(children[0], nextWeek)).toLowerCase()}`));
     }
     $('open-plan').parentElement.hidden = single;
+    $('help').hidden = single;
   }
 
   function planTable(mondays) {
@@ -159,22 +199,49 @@
   const pdfs = new Map();
   const pdfName = () => `Meerie-Plang-${poster ? 'Kafeg' : planYear}.pdf`;
 
-  function readyPrint(button) {
+  const FIRST_PDF = 2026, LAST_PDF = 2036; // also listed in sw.js
+  let shareFailed = null; // name of the PDF the share sheet refused
+
+  // Draws the button and the line under it. pdfs holds per name: 'loading', 'failed' or the File.
+  function readyPrint(button, note) {
     const name = pdfName();
-    button.disabled = standalone && !pdfs.get(name);
-    if (!standalone || pdfs.has(name)) return;
-    pdfs.set(name, null);
+    let text = '';
+    button.disabled = false;
+    if (standalone) {
+      const missing = !poster && (planYear < FIRST_PDF || planYear > LAST_PDF);
+      if (!missing && !pdfs.has(name)) loadPdf(name);
+      const state = pdfs.get(name);
+      button.disabled = missing || state === 'loading';
+      if (missing) text = 'Fir dëst Joer gëtt et kee PDF. Drécken um Computer.';
+      else if (state === 'loading') text = 'PDF gëtt gelueden…';
+      else if (state === 'failed') text = 'PDF net gelueden. Tipp nach eng Kéier op Drécken.';
+      else if (shareFailed === name) text = 'Deelen huet net geklappt. Maach d\u2019Adress am Safari op an dréck do.';
+    }
+    note.textContent = text;
+    note.hidden = !text;
+  }
+
+  function loadPdf(name) {
+    pdfs.set(name, 'loading');
     fetch(new URL(name, BASE))
       .then((response) => (response.ok ? response.blob() : Promise.reject()))
-      .then((blob) => { pdfs.set(name, new File([blob], name, { type: 'application/pdf' })); render(); })
-      .catch(() => pdfs.delete(name)); // tried again the next time the screen is drawn
+      .then((blob) => pdfs.set(name, new File([blob], name, { type: 'application/pdf' })))
+      .catch(() => pdfs.set(name, 'failed'))
+      .then(render);
   }
 
   function printPage() {
-    const file = pdfs.get(pdfName());
-    if (file && navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch(() => {});
-    else print();
+    if (!standalone) { print(); return; }
+    const name = pdfName();
+    const file = pdfs.get(name);
+    if (shareFailed) { shareFailed = null; render(); } // clear the old message
+    if (file === 'failed') { loadPdf(name); render(); return; }
+    const failed = () => { shareFailed = name; render(); };
+    if (!navigator.canShare?.({ files: [file] })) { failed(); return; }
+    navigator.share({ files: [file] }).then(render, (error) => { if (error.name !== 'AbortError') failed(); });
   }
+
+  let lastScreen = null;
 
   function render() {
     const screen = poster ? 'poster' : planYear !== null ? 'plan' : choosing ? 'chooser' : 'week';
@@ -184,10 +251,18 @@
     if (screen === 'week' && view !== 'all') document.body.dataset.kid = view;
     else delete document.body.dataset.kid;
     if (screen === 'chooser') renderChooser();
-    else { $('choose-cage').replaceChildren(); delete $('choose-cage').dataset.key; }
+    else { $('choose-cage').replaceChildren(); delete $('choose-cage').dataset.key; asked = null; }
     if (screen === 'week') renderWeek();
-    if (screen === 'plan') { renderPlan(); readyPrint($('print')); }
-    if (screen === 'poster') { renderPoster(); readyPrint($('poster-print')); }
+    // no guinea pigs running behind another screen
+    else { $('cards').replaceChildren(); delete $('cards').dataset.key; }
+    if (screen === 'plan') { renderPlan(); readyPrint($('print'), $('print-note')); }
+    if (screen === 'poster') { renderPoster(); readyPrint($('poster-print'), $('poster-note')); }
+    if (lastScreen && screen !== lastScreen) {
+      const title = $(screen).querySelector('h1') ?? $('range');
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+    lastScreen = screen;
     const background = getComputedStyle(document.body).backgroundColor;
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = background;
   }
@@ -210,6 +285,25 @@
   $('prev').addEventListener('click', step(-1));
   $('next').addEventListener('click', step(1));
   $('today').addEventListener('click', () => { shown = null; render(); });
+  $('chooser-back').addEventListener('click', () => { choosing = false; render(); });
+
+  // Swiping the week sideways does the same as the arrows.
+  let touch = null;
+  $('cards').addEventListener('touchstart', (e) => { touch = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+  $('cards').addEventListener('touchend', (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1)();
+  }, { passive: true });
+
+  // "Reduce Motion" switched while the app is open: draw the cage anew.
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+    delete $('cards').dataset.key;
+    delete $('choose-cage').dataset.key;
+    render();
+  });
   $('open-plan').addEventListener('click', () => { planYear = R.planYear(R.today()); render(); scrollTo(0, 0); });
   $('back').addEventListener('click', () => { planYear = null; render(); });
   $('year-prev').addEventListener('click', () => { planYear -= 1; render(); });

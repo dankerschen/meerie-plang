@@ -134,6 +134,15 @@ body[data-kid] { background: var(--kid-page); --muted: var(--text); --panel: var
 .single .mini { justify-content: flex-start; padding: 1.2dvh 14px; background: var(--panel); color: var(--text); }
 .single .mini .initial { display: none; }
 .single .mini .job { font-size: 28px; }
+/* Parents: the job in words, large enough to read at arm's length */
+#week:not(.single) .info .name { font-size: max(16px, 4.5cqw); line-height: 1.05; padding-block: 0; }
+#week:not(.single) .info .initial { font-size: 6cqw; }
+#week:not(.single) .zone .info { padding-block: 0 .6cqw; }
+#week:not(.single) .mini { flex-wrap: wrap; align-content: center; row-gap: 2px; }
+.mini .job-name { flex-basis: 100%; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.print-note { text-align: center; font-size: 15px; font-weight: 600; text-wrap: balance; }
+span.pill { background: var(--panel); }
+[tabindex="-1"]:focus { outline: none; }
 .next-text { font-weight: 700; font-size: 15px; line-height: 1.25; }
 
 button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
@@ -171,6 +180,9 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .walker.soft .pose { transition: opacity 0s .16s; }
 .walker.soft .pose.on { z-index: 1; transition: opacity .16s ease; }
 .walker[data-pose="sit"] .body, .walker[data-pose="sleep"] .body { animation: breathe 2.6s ease-in-out infinite; }
+/* Whoever is on the stairs is behind the upper floor: this layer leaves out the floor's front and board */
+.behind { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% 33.9%, 89% 33.9%, 86.5% 35.9%, 80% 35.9%, 77% 33.9%, 0 33.9%, 0 44.5%, 100% 44.5%, 100% 100%, 0 100%); }
 .glass { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 900; pointer-events: none; }
 .zone .info { position: relative; }
 .bubble { position: absolute; z-index: 2; pointer-events: none; font-family: var(--round); font-weight: 900; color: var(--ink); }
@@ -245,3 +257,17 @@ table .emoji img { width: 1.5em; height: 1.2em; margin: 0 auto; } /* bowls are l
   .poster-week { flex: 1; min-width: 0; break-inside: avoid; }
   .poster-week h2 { font-size: 15pt; padding: 2mm 0; margin-bottom: 3mm; }
 }
+
+/* Weeks across New Year carry the year and need a smaller size */
+.range.long { font-size: clamp(19px, 6vw, 28px); }
+#chooser-back { align-self: flex-start; }
+.pick .zone.asked { outline: 1.4cqw solid var(--ink); outline-offset: -2.4cqw; }
+.pill svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.help { font-size: 13px; color: var(--muted); text-align: center; text-wrap: balance; flex: none; }
+#poster h1 { text-wrap: balance; }
+@media screen {
+  tr.now td.kw, tr.now td.dates { background: var(--ink); color: #fff; font-weight: 800; }
+  table .emoji img { width: 2.1em; height: 1.7em; }
+}
+@media print { .help { display: none; } }
+@media screen and (max-height: 600px) { .help { display: none; } }

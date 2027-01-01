@@ -10,7 +10,7 @@
   const picture = (name, className = '') => `<img class="${className}" src="${IMG}${name}.png" alt="" draggable="false">`;
 
   // Where things are, in pixels of img/cage.webp.
-  const GEOMETRY = {"width": 850, "height": 880, "zones": {"upper": [28, 26, 796, 336], "left": [28, 394, 398, 390], "right": [426, 394, 398, 390]}, "furniture": [["castle", 44, 326, 176], ["rack", 248, 318, 130], ["hammock", 392, 326, 180], ["carrot-bowl", 646, 340, 92], ["box-house", 178, 730, 156], ["tray-stand", 34, 766, 140], ["green-bowl", 440, 776, 84], ["cloth-table", 556, 732, 158], ["hay-box", 704, 760, 122]], "pig": 214, "floors": {"up": [32, 818, 322, 358], "down": [30, 820, 734, 790]}, "ramp": {"down": [471, 728], "up": [705, 318]}, "starts": {"upper": ["up", 425], "left": ["down", 226], "right": ["down", 622]}, "food": {"hay": [["up", 312], ["down", 765], ["down", 104]], "bowl": [["up", 692], ["down", 482]]}};
+  const GEOMETRY = {"width": 850, "height": 880, "zones": {"upper": [28, 26, 796, 336], "left": [28, 394, 398, 390], "right": [426, 394, 398, 390]}, "furniture": [["castle", 44, 326, 176], ["rack", 248, 318, 130], ["hammock", 392, 326, 180], ["carrot-bowl", 646, 340, 92], ["box-house", 178, 730, 156], ["tray-stand", 34, 766, 140], ["green-bowl", 440, 776, 84], ["cloth-table", 556, 732, 158], ["hay-box", 704, 760, 122]], "pig": 164, "perches": [["up", 482, 224], ["down", 256, 640], ["down", 104, 674], ["down", 635, 640]], "floors": {"up": [32, 818, 322, 358], "down": [30, 820, 734, 790]}, "ramp": {"down": [471, 728], "up": [705, 318]}, "starts": {"upper": ["up", 425], "left": ["down", 226], "right": ["down", 622]}, "food": {"hay": [["up", 312], ["down", 765], ["down", 104]], "bowl": [["up", 692], ["down", 482]]}};
 
   // Which job (index into R.JOBS) belongs to which part of the cage.
   const PARTS = { upper: 1, left: 0, right: 2 };
@@ -36,9 +36,9 @@
   const PIGS = ['dark', 'tan', 'tri'];
   // Each one has its own character: the higher the number, the more often.
   const CHARACTER = {
-    tan: { stairs: 2.5, wander: 3, dash: 3, popcorn: 3, up: 2, eat: 1, bowl: 1, groom: 1, hello: 1, sit: 1, sleep: .5 },
-    tri: { stairs: 1.5, wander: 2, dash: .5, popcorn: 1, up: 1, eat: 3, bowl: 3, groom: 2, hello: 2, sit: 1, sleep: 1 },
-    dark: { stairs: 1, wander: 2, dash: .5, popcorn: .7, up: 1, eat: 2, bowl: 1, groom: 2, hello: 1, sit: 3, sleep: 3 },
+    tan: { perch: 2.5, stairs: 2.5, wander: 3, dash: 3, popcorn: 3, up: 2, eat: 1, bowl: 1, groom: 1, hello: 1, sit: 1, sleep: .5 },
+    tri: { perch: 1.2, stairs: 1.5, wander: 2, dash: .5, popcorn: 1, up: 1, eat: 3, bowl: 3, groom: 2, hello: 2, sit: 1, sleep: 1 },
+    dark: { perch: 1, stairs: 1, wander: 2, dash: .5, popcorn: .7, up: 1, eat: 2, bowl: 1, groom: 2, hello: 1, sit: 3, sleep: 3 },
   };
 
   // Every frame of the walk and every mood is a picture of its own, stacked.
@@ -50,6 +50,8 @@
   // Guinea pigs go wherever they like: both floors, with the stairs in between.
   function live(walker, start) {
     const who = walker.dataset.pig;
+    const scene = walker.closest('.cage');
+    const behind = scene.querySelector('.behind');
     const body = walker.querySelector('.body');
     const width = GEOMETRY.pig;
     const floors = GEOMETRY.floors;
@@ -59,6 +61,7 @@
     let y = floors[floor][3] - between(0, 20);
     let facing = 1;
     let climbing = false;
+    let perched = false;
     let last = '';
     const queue = []; // steps: (timeSinceStart, secondsSinceLastFrame) => done?
 
@@ -74,8 +77,12 @@
       // further back is a little smaller and behind the others
       const [, , back, front] = floors[floor];
       walker.style.scale = (.9 + .1 * Math.min(1, Math.max(0, (y - back) / (front - back)))).toFixed(3);
-      walker.style.zIndex = climbing ? 1 : Math.round(y);
+      // on the stairs it is at the very back: in the layer the upper floor cuts through
+      const home = climbing ? behind : scene;
+      if (walker.parentElement !== home) home.append(walker);
+      walker.style.zIndex = Math.round(y);
       if (climbing) walker.style.scale = '.86';
+      if (perched) walker.style.scale = '.86';
       body.style.transform = `translateY(${(-lift).toFixed(2)}cqw) rotate(${tilt.toFixed(2)}deg)`;
     };
     const face = (direction) => {
@@ -160,7 +167,43 @@
       queue.push(() => { face(spot > x + width / 2 ? 1 : -1); return true; });
     };
 
+    // A jump in an arc, up onto a piece of furniture or down again.
+    function hop(tx, ty, up) {
+      let from;
+      queue.push((t) => {
+        if (!from) {
+          from = { x, y };
+          if (Math.abs(tx - x) > 4) face(tx > x ? 1 : -1);
+        }
+        const k = Math.min(1, t / .5);
+        perched = up || k < .5;
+        x = from.x + (tx - from.x) * k;
+        y = from.y + (ty - from.y) * ease(k);
+        pose(k > .1 && k < .9 ? 'walk' : 'stand', false);
+        place(Math.sin(k * Math.PI) * 5, (up ? -12 : 12) * Math.sin(k * Math.PI));
+        return k === 1;
+      });
+    }
+    function perch() {
+      // one guinea pig per piece of furniture
+      const taken = [...scene.querySelectorAll('.walker')].map((w) => w.dataset.perch);
+      const free = GEOMETRY.perches.map((p, i) => [...p, i]).filter((p) => !taken.includes(`${p[3]}`));
+      const near = free.filter(([f]) => f === planned);
+      const list = near.length && Math.random() < .7 ? near : free;
+      const [f, middle, height, index] = list[Math.floor(Math.random() * list.length)];
+      const [from, to, back, front] = floors[f];
+      const ground = back + (front - back) * .7;
+      const beside = Math.min(to - width, Math.max(from, middle - width / 2 + (Math.random() < .5 ? -90 : 90)));
+      walker.dataset.perch = index;
+      walkTo(f, beside, ground, 140);
+      hop(middle - width / 2, height, true);
+      hold(['stand', 'sit', 'groom'][Math.floor(Math.random() * 3)], between(2.5, 5.5));
+      hop(beside, ground, false);
+      queue.push(() => { delete walker.dataset.perch; return true; });
+    }
+
     const DOES = {
+      perch,
       wander: () => { walkTo(...anywhere(), between(90, 150)); hold('stand', between(.6, 1.8)); },
       stairs: () => { climb(other(planned), 130); goTo(...spotOn(planned), 120); hold('stand', between(.5, 1.2)); },
       dash: () => { for (let i = 0; i < 3; i++) goTo(...spotOn(planned), between(330, 430)); hold('stand', 1); },
@@ -254,6 +297,7 @@
       scene.insertAdjacentHTML('beforeend', picture(name, 'thing'));
       scene.lastElementChild.style.cssText = `left:${pct(x, GEOMETRY.width)};bottom:${pct(GEOMETRY.height - floor, GEOMETRY.height)};width:${pct(w, GEOMETRY.width)}`;
     }
+    scene.append(el('div', 'behind'));
     Object.keys(PARTS).forEach((part, n) => {
       const pig = PIGS[(n + week) % PIGS.length];
       const [floor, middle] = GEOMETRY.starts[part];

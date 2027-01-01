@@ -27,7 +27,7 @@ Besides the family app at the main address, each child has their own: add `p/`, 
 ## Views
 
 - **P, C, M:** this week's job, very large, and next week's below.
-- **Eltern:** all three jobs, next week, and the button **Joresplang**.
+- **Elteren:** all three jobs, next week, and the button **Joresplang**.
 - ‹ and › browse the weeks, **Haut** jumps back.
 
 ## The cage drawing
@@ -38,7 +38,7 @@ The app shows the cage as a picture with its three parts (upper floor, lower lef
 
 - `Meerie-Plang-2027.pdf` is ready to print (one A4 page, landscape).
 - For another year: open the address on a computer, choose Elteren, then **Joresplang**, pick the year and press **Drécken**. Set paper to A4, landscape, and scale to 100 %.
-- In the iPhone Home Screen app, **Drécken** opens the share sheet with a ready-made PDF (years 2026 to 2032, and the cage poster); choose **Print** there.
+- In the iPhone Home Screen app, **Drécken** opens the share sheet with a ready-made PDF (years 2026 to 2036, and the cage poster); choose **Print** there.
 
 ## Publishing (GitHub Pages)
 
